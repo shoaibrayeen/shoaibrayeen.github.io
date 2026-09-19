@@ -16,7 +16,7 @@ const TECH_BADGES = [
 ];
 
 const DRIVE_URL =
-  "https://drive.google.com/uc?export=download&id=1xwVsgSsioC3KwySH5GDdMTzo8IPBXhkP";
+  "https://drive.google.com/uc?export=download&id=1oll9sUX0wBYkzsdZQNq4U1eC3JkXQMUL";
 
 afterEach(() => {
   vi.restoreAllMocks();

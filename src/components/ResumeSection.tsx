@@ -7,7 +7,7 @@ const ResumeSection = () => {
     console.log('Resume download button clicked');
     
     // Google Drive direct download URL
-    const driveUrl = 'https://drive.google.com/uc?export=download&id=1xwVsgSsioC3KwySH5GDdMTzo8IPBXhkP';
+    const driveUrl = 'https://drive.google.com/uc?export=download&id=1oll9sUX0wBYkzsdZQNq4U1eC3JkXQMUL';
     
     // Create download link
     const link = document.createElement('a');

@@ -63,7 +63,7 @@ describe("ResumeSection (unused component, not mounted by the app)", () => {
     expect(captured).not.toBeNull();
     const anchor = captured as unknown as CapturedAnchor;
     expect(anchor.href).toBe(
-      "https://drive.google.com/uc?export=download&id=1xwVsgSsioC3KwySH5GDdMTzo8IPBXhkP"
+      "https://drive.google.com/uc?export=download&id=1oll9sUX0wBYkzsdZQNq4U1eC3JkXQMUL"
     );
     expect(anchor.download).toBe("Mohd_Shoaib_Rayeen_Resume.pdf");
     expect(anchor.target).toBe("_blank");
