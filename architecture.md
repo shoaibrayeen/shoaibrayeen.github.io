@@ -41,7 +41,7 @@ A fully static single-page portfolio: one scrolling page composed of self-contai
     │   ├── About.tsx           # #about — bio, stat cards, 3 expertise cards  ← source of truth for cinema-hub's About Me
     │   ├── Experience.tsx      # #experience — experiences[]: role history (durations/promotions) in the rail, per-company highlight cards right
     │   ├── Skills.tsx          # #skills — skillCategories[] (12 categories); Core Competencies badges in the rail
-    │   ├── Projects.tsx        # #projects — projects[] (11 featured project cards)
+    │   ├── Projects.tsx        # #projects — projects[] (17 cards; optional github repo link per card)
     │   ├── Education.tsx       # #education — education[] (MCA, B.Sc.)
     │   ├── Contact.tsx         # #contact — "Ready to Collaborate?" card (invite + form → Web3Forms API); LinkedIn/email/GitHub channel cards in the rail
     │   ├── Achievements.tsx    # #achievements — awards / certifications / leadership arrays
@@ -72,6 +72,7 @@ A fully static single-page portfolio: one scrolling page composed of self-contai
 | **Google Drive** | `Hero.tsx` | Direct-download link for `Mohd_Shoaib_Rayeen_Resume.pdf` via temporary `<a>` element |
 | **Social links** | `Contact.tsx` | LinkedIn, GitHub, mailto |
 | **cinema-hub** | `Hobbies.tsx` | "Explore my Cinema Hub" link on the Cinema Enthusiast card → https://shoaibrayeen.github.io/cinema-hub/ (new tab, noopener) |
+| **GitHub repos** | `Projects.tsx` | "View on GitHub" link on each project whose `github` field is set → `https://github.com/shoaibrayeen/<repo>` (new tab, noopener). Employer work (Sirion/Airtel/Housing) has no public repo and renders no link. |
 
 ## Routing & deep links
 
@@ -114,6 +115,7 @@ Vitest + jsdom + Testing Library (`vitest.config.ts`, `src/test/setup.ts` — mo
 
 - `src/test/about.test.tsx` — About section content, including the strings the cinema-hub About Me card mirrors (the cross-repo contract)
 - `src/test/hobbies.test.tsx` — the 6 hobby cards and the cinema-hub link (href/target/rel)
+- `src/test/projects.test.tsx` — the 17 project cards, the four current builds leading the list in order, and one `"<title> on GitHub"` link per repo-backed project (href/target/rel); link count must equal the number of projects carrying a `github` field
 - `src/test/app.test.tsx` — the portfolio renders at `/`, 404 fallback for unknown routes, ThemeProvider applies the default light class
 - `src/test/theme-toggle.test.tsx` — light↔dark switching, localStorage persistence, persisted-choice restore, provider-less fallback (bare renders stay safe)
 - `src/test/contact.test.tsx` — contact form posts to Web3Forms (fetch mocked), success/failure paths, merged collaborate card and its position above the channel cards
