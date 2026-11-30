@@ -1,11 +1,9 @@
 import { Download } from 'lucide-react';
 
 const Hero = () => {
-  // The hero's CTAs open a dossier pane rather than scrolling to a section:
-  // the sections now live inside the panes.
-  const openPane = (pane: string) => {
-    window.location.hash = `#${pane}`;
-    document.getElementById('dossier')?.scrollIntoView({ behavior: 'smooth' });
+  const scrollToSection = (sectionId: string) => {
+    const element = document.getElementById(sectionId);
+    element?.scrollIntoView({ behavior: 'smooth' });
   };
 
   const handleDownloadResume = () => {
@@ -69,13 +67,13 @@ const Hero = () => {
             {/* CTA Buttons */}
             <div className="flex flex-col sm:flex-row flex-wrap gap-4 justify-center lg:justify-start pt-2">
               <button
-                onClick={() => openPane('projects')}
+                onClick={() => scrollToSection('projects')}
                 className="bg-gradient-to-r from-stone-600 to-amber-600 text-white px-8 py-4 rounded-full font-semibold hover:scale-105 transition-transform duration-200 shadow-lg hover:shadow-xl hover:from-stone-700 hover:to-amber-700"
               >
                 View My Work
               </button>
               <button
-                onClick={() => openPane('contact')}
+                onClick={() => scrollToSection('contact')}
                 className="border-2 border-stone-600 text-stone-600 dark:border-stone-400 dark:text-stone-300 px-8 py-4 rounded-full font-semibold hover:bg-gradient-to-r hover:from-stone-600 hover:to-amber-600 hover:text-white dark:hover:from-stone-600 dark:hover:to-amber-600 dark:hover:text-white transition-all duration-200 bg-gradient-to-r from-stone-50 to-amber-50 dark:from-stone-950 dark:to-amber-950 hover:from-stone-600 hover:to-amber-600"
               >
                 Get In Touch

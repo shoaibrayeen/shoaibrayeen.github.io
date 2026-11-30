@@ -36,9 +36,9 @@ Read [architecture.md](architecture.md) before changing structure, routing, sect
 ## 5. Page structure — one scroll, with section tabs
 
 - `Index.tsx` renders **every section on one page**: `Header → Hero → SkillBand → SectionTabs → About → Experience → Projects → Skills → Education → Achievements → Hobbies → Contact → Footer`. Contact is **last** on purpose.
-- `SectionTabs.tsx` is a sticky **jump bar**, not a pane switcher — all sections stay mounted; a tab smooth-scrolls to its section. Do not turn it back into something that hides sections.
+- `SectionTabs.tsx` is a sticky **jump bar**, not a pane switcher — all sections stay mounted; a tab smooth-scrolls to its section. Do not turn it back into something that hides sections. It centres the active tab by scrolling **its own** overflow (`scrollLeft`), never `scrollIntoView` — that dragged the page on load.
 - `src/lib/sections.ts` holds the one `SECTIONS` table (page order + nav labels) shared by `Index`, `Header` and `SectionTabs`. **Add a section there**, not in three places. Every section must be reachable from the nav.
-- `useActiveSection` (scroll-spy) marks the section in view in both the tab bar and the header nav. `useRevealOnScroll` eases sections in; it adds its classes at runtime only, so no-JS / no-IntersectionObserver / `prefers-reduced-motion` all render the page fully visible. Keep that property.
+- `useActiveSection` (scroll-spy) marks the section in view in both the tab bar and the header nav. `useRevealOnScroll` eases sections in; it adds its classes at runtime only, so no-JS / no-IntersectionObserver / `prefers-reduced-motion` all render the page fully visible, and it never hides the section a deep link opens on. `useScrollToHash` scrolls to a deep-linked section after mount (the browser's own attempt fires before React renders). Keep all of that.
 - Two CSS rules in `src/index.css` make scrolling land correctly: `scroll-margin-top` on each section (clears the fixed header + tab bar) and a raised sticky `top` for the in-page `SectionHeader` rails. If the header or tab bar height changes, change these with it.
 - Section backdrops alternate white / gradient down the page — keep neighbours different when reordering.
 - Section anchors are plain fragments; the router still only distinguishes `/` from the 404 fallback.

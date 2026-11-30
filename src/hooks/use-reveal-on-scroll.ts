@@ -9,7 +9,14 @@ export const useRevealOnScroll = (selector = 'main section[id]') => {
     if (typeof IntersectionObserver === 'undefined') return;
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
 
-    const sections = Array.from(document.querySelectorAll<HTMLElement>(selector));
+    // A page opened on a deep link (/#achievements) is scrolled to that section
+    // by the browser *while* the hidden state's translateY is applied, so the
+    // section would settle 24px higher than the browser aimed. Leave the
+    // deep-linked section visible from the start.
+    const linked = window.location.hash.slice(1);
+    const sections = Array.from(document.querySelectorAll<HTMLElement>(selector)).filter(
+      (section) => section.id !== linked
+    );
     if (sections.length === 0) return;
 
     sections.forEach((section) => section.classList.add('will-reveal'));

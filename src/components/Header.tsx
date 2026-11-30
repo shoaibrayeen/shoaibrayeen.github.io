@@ -24,9 +24,11 @@ const Header = () => {
     setIsMenuOpen(false);
   };
 
+  // Solid once scrolled, and whenever the mobile menu is open — an open menu
+  // over a transparent header reads as text on top of the hero.
   return (
     <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-      isScrolled ? 'bg-white/90 dark:bg-slate-900/90 backdrop-blur-md shadow-lg' : 'bg-transparent'
+      isScrolled || isMenuOpen ? 'bg-white/90 dark:bg-slate-900/90 backdrop-blur-md shadow-lg' : 'bg-transparent'
     }`}>
       <div className="container mx-auto px-6 py-4">
         <div className="flex items-center justify-between gap-4">

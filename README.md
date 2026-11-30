@@ -8,7 +8,7 @@ Personal portfolio of **Mohd Shoaib Rayeen** — Technical Lead specializing in 
 
 ## What's inside
 
-A fully static single-page portfolio — one scrolling page composed of self-contained section components (Hero, About, Experience, Skills, Projects, Education, Contact, Achievements, Hobbies). All content is hardcoded inside the owning component; there is no CMS, no data files, and no backend. The only outbound calls are the contact form (Web3Forms), the resume download (Google Drive), and the [Cinema Hub](https://shoaibrayeen.github.io/cinema-hub/) link on the Hobbies section.
+A fully static single-page portfolio — one scrolling page composed of self-contained section components (Hero, key-skills band, About, Experience, Projects, Skills, Education, Achievements, Hobbies, Contact) behind a sticky section tab bar that jumps to, and tracks, the section in view. All content is hardcoded inside the owning component; there is no CMS, no data files, and no backend. The only outbound calls are the contact form (Web3Forms), the resume download (Google Drive), and the [Cinema Hub](https://shoaibrayeen.github.io/cinema-hub/) link on the Hobbies section.
 
 See [architecture.md](architecture.md) for the full architecture (with diagram) and [MIGRATION.md](MIGRATION.md) for the history of the Jekyll → React migration.
 

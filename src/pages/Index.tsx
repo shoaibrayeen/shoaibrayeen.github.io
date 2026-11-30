@@ -14,6 +14,7 @@ import Hobbies from '@/components/Hobbies';
 import Contact from '@/components/Contact';
 import Footer from '@/components/Footer';
 import { useRevealOnScroll } from '@/hooks/use-reveal-on-scroll';
+import { useScrollToHash } from '@/hooks/use-scroll-to-hash';
 
 // One scrolling page. Order is deliberate: the story runs intro → who →
 // where → what → how → background → recognition → human, and Contact closes
@@ -23,6 +24,7 @@ const Index = () => {
   // Hero and the key-skills band are above the fold on load — animating
   // them in would just delay the first paint.
   useRevealOnScroll('main section[id]:not(#home):not(#key-skills)');
+  useScrollToHash();
 
   useEffect(() => {
     setIsLoaded(true);

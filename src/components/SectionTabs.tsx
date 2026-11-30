@@ -10,10 +10,16 @@ const SectionTabs = () => {
   const navRef = useRef<HTMLElement>(null);
 
   // Keep the current tab in view inside the bar itself (matters on phones,
-  // where the row scrolls horizontally).
+  // where the row scrolls horizontally). This scrolls the bar's own overflow
+  // only — scrollIntoView would also drag the page toward the bar, which on a
+  // fresh load pulled the viewport 250px down past the hero.
   useEffect(() => {
-    const current = navRef.current?.querySelector<HTMLElement>(`[data-tab="${activeId}"]`);
-    current?.scrollIntoView({ block: 'nearest', inline: 'center' });
+    const nav = navRef.current;
+    const current = nav?.querySelector<HTMLElement>(`[data-tab="${activeId}"]`);
+    if (!nav || !current) return;
+    const left = Math.max(0, current.offsetLeft - (nav.clientWidth - current.offsetWidth) / 2);
+    if (typeof nav.scrollTo === 'function') nav.scrollTo({ left, behavior: 'smooth' });
+    else nav.scrollLeft = left;
   }, [activeId]);
 
   const goTo = (id: string) => {

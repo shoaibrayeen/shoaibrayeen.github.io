@@ -1,6 +1,6 @@
 // Key-skills band: the strip directly under the hero. It names what I work
 // with, grouped four ways, so the first screen answers "what does he build
-// with?" before the visitor opens a single dossier pane. Every entry is drawn
+// with?" before the visitor scrolls any further. Every entry is drawn
 // from the Toolbox categories in Skills.tsx — nothing new is claimed here.
 const skillGroups = [
   {

@@ -144,6 +144,20 @@ describe("Header", () => {
     expect(within(mobileNav).queryByRole("button", { name: /theme/i })).toBeNull();
   });
 
+  it("goes solid while the mobile menu is open, even at the top of the page", async () => {
+    const user = userEvent.setup();
+    render(<Header />);
+    const header = screen.getByRole("banner");
+    expect(header.className).toContain("bg-transparent");
+
+    await user.click(getHamburgerButton());
+    expect(header.className).toContain("bg-white/90");
+    expect(header.className).not.toContain("bg-transparent");
+
+    await user.click(getHamburgerButton("close"));
+    expect(header.className).toContain("bg-transparent");
+  });
+
   it("switches from a transparent to a solid background after scrolling past 50px", () => {
     render(<Header />);
     const header = screen.getByRole("banner");

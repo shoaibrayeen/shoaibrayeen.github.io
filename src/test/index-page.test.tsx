@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, within, act } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import Index from "@/pages/Index";
@@ -109,6 +109,22 @@ describe("Index page", () => {
 
     expect(scrollSpy).toHaveBeenCalledTimes(1);
     expect(scrollSpy).toHaveBeenCalledWith({ behavior: "smooth" });
+  });
+
+  it("lands on the section a deep link names, after mount", async () => {
+    window.location.hash = "#achievements";
+    try {
+      renderIndex();
+      const target = document.getElementById("achievements")!;
+      const scrollSpy = vi.fn();
+      target.scrollIntoView = scrollSpy;
+      await act(() => new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve())));
+      expect(scrollSpy).toHaveBeenCalledTimes(1);
+      // The deep-linked section is never hidden by the reveal animation.
+      expect(target.className).not.toContain("will-reveal");
+    } finally {
+      window.location.hash = "";
+    }
   });
 
   it("renders the key-skills band under the hero", () => {

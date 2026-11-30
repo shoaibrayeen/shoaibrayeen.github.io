@@ -99,7 +99,7 @@ describe("Hobbies section", () => {
       "dark:bg-slate-900"
     );
     // Card gradients live in the data-driven `color` strings. They must stay at
-    // the -900 step: at -950 the cards matched the teal-950 section's luminance
+    // the -900 step: at -950 the cards matched the tinted -950 section's luminance
     // and read as invisible slabs. Descriptions ride up to gray-300 to keep AA
     // contrast against the brighter surface.
     const card = getHobbyCard("Sports Enthusiast");

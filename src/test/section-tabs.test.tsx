@@ -73,6 +73,20 @@ describe("SectionTabs", () => {
     ).resolves.not.toThrow();
   });
 
+  it("never scrolls the page to keep the active tab in view — only the bar itself", () => {
+    // Regression: scrollIntoView on the active tab dragged the viewport 250px
+    // down on a fresh load. Centring must touch the bar's own scrollLeft only.
+    const pageScroll = vi.spyOn(HTMLElement.prototype, "scrollIntoView");
+    render(<SectionTabs />);
+
+    act(() => {
+      callbacks.forEach((cb) => cb([entryFor("home", 0), entryFor("contact", 0.9)]));
+    });
+
+    expect(pageScroll).not.toHaveBeenCalled();
+    pageScroll.mockRestore();
+  });
+
   it("marks exactly one tab as current, and follows the section in view", () => {
     render(<SectionTabs />);
 
