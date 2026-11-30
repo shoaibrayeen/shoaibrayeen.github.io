@@ -9,12 +9,12 @@ const About = () => {
         <div className="grid grid-cols-1 lg:grid-cols-[0.35fr_0.65fr] gap-12 lg:gap-16 items-start">
           <SectionHeader eyebrow="Who I Am" title="About Me">
             <div className="grid grid-cols-2 gap-4 max-w-md mx-auto lg:mx-0 mt-8">
-              <div className="text-center p-4 bg-teal-50 dark:bg-teal-950 rounded-lg">
-                <div className="text-3xl font-extrabold text-teal-600 dark:text-teal-400">6+</div>
+              <div className="text-center p-4 bg-stone-50 dark:bg-stone-950 rounded-lg">
+                <div className="text-3xl font-extrabold text-stone-600 dark:text-stone-400">6+</div>
                 <div className="text-sm text-gray-600 dark:text-gray-400">Years Experience</div>
               </div>
-              <div className="text-center p-4 bg-cyan-50 dark:bg-cyan-950 rounded-lg">
-                <div className="text-3xl font-extrabold text-cyan-600 dark:text-cyan-400">15+</div>
+              <div className="text-center p-4 bg-amber-50 dark:bg-amber-950 rounded-lg">
+                <div className="text-3xl font-extrabold text-amber-600 dark:text-amber-400">15+</div>
                 <div className="text-sm text-gray-600 dark:text-gray-400">Projects</div>
               </div>
             </div>
@@ -44,9 +44,9 @@ const About = () => {
 
             {/* Feature Cards */}
             <div className="space-y-6">
-              <div className="flex items-start space-x-4 p-6 bg-gradient-to-r from-teal-50 to-emerald-50 dark:from-teal-950 dark:to-emerald-950 rounded-xl">
-                <div className="p-3 bg-teal-100 dark:bg-teal-900 rounded-lg">
-                  <Database size={24} className="text-teal-600 dark:text-teal-400" />
+              <div className="flex items-start space-x-4 p-6 bg-gradient-to-r from-stone-50 to-amber-50 dark:from-stone-950 dark:to-amber-950 rounded-xl">
+                <div className="p-3 bg-stone-100 dark:bg-stone-900 rounded-lg">
+                  <Database size={24} className="text-stone-600 dark:text-stone-400" />
                 </div>
                 <div>
                   <h3 className="text-xl font-semibold text-gray-800 dark:text-gray-100 mb-2">Backend Architecture</h3>
@@ -54,9 +54,9 @@ const About = () => {
                 </div>
               </div>
 
-              <div className="flex items-start space-x-4 p-6 bg-gradient-to-r from-cyan-50 to-blue-50 dark:from-cyan-950 dark:to-blue-950 rounded-xl">
-                <div className="p-3 bg-cyan-100 dark:bg-cyan-900 rounded-lg">
-                  <Cpu size={24} className="text-cyan-600 dark:text-cyan-400" />
+              <div className="flex items-start space-x-4 p-6 bg-gradient-to-r from-amber-50 to-blue-50 dark:from-amber-950 dark:to-blue-950 rounded-xl">
+                <div className="p-3 bg-amber-100 dark:bg-amber-900 rounded-lg">
+                  <Cpu size={24} className="text-amber-600 dark:text-amber-400" />
                 </div>
                 <div>
                   <h3 className="text-xl font-semibold text-gray-800 dark:text-gray-100 mb-2">AI Integrations</h3>
@@ -64,9 +64,9 @@ const About = () => {
                 </div>
               </div>
 
-              <div className="flex items-start space-x-4 p-6 bg-gradient-to-r from-emerald-50 to-teal-50 dark:from-emerald-950 dark:to-teal-950 rounded-xl">
-                <div className="p-3 bg-emerald-100 dark:bg-emerald-900 rounded-lg">
-                  <Code size={24} className="text-emerald-600 dark:text-emerald-400" />
+              <div className="flex items-start space-x-4 p-6 bg-gradient-to-r from-amber-50 to-stone-50 dark:from-amber-950 dark:to-stone-950 rounded-xl">
+                <div className="p-3 bg-amber-100 dark:bg-amber-900 rounded-lg">
+                  <Code size={24} className="text-amber-600 dark:text-amber-400" />
                 </div>
                 <div>
                   <h3 className="text-xl font-semibold text-gray-800 dark:text-gray-100 mb-2">Distributed Systems</h3>

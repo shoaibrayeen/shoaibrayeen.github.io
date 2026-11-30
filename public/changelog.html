@@ -6,7 +6,7 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <meta name="theme-color" content="#0d9488" />
+    <meta name="theme-color" content="#44403c" />
 
     <!-- Theme init: apply a persisted dark theme before first paint.
          Key/value contract matches next-themes storageKey="theme" in src/App.tsx. -->
@@ -29,17 +29,17 @@
         --bg: #ffffff;
         --bg-alt: #f9fafb;
         --surface: #ffffff;
-        --surface-alt: #f0fdfa;
+        --surface-alt: #fffbeb;
         --text: #1f2937;
         --text-muted: #4b5563;
         --text-subtle: #6b7280;
-        --accent: #0d9488;
-        --accent-2: #0891b2;
+        --accent: #b45309;
+        --accent-2: #44403c;
         --border: #e5e7eb;
-        --border-accent: #ccfbf1;
+        --border-accent: #fde68a;
         --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
         --tag-added-bg: #d1fae5; --tag-added-fg: #047857;
-        --tag-changed-bg: #cffafe; --tag-changed-fg: #0e7490;
+        --tag-changed-bg: #f5f5f4; --tag-changed-fg: #44403c;
         --tag-fixed-bg: #fef3c7; --tag-fixed-fg: #b45309;
         --tag-removed-bg: #ffe4e6; --tag-removed-fg: #be123c;
       }
@@ -48,17 +48,17 @@
         --bg: #020817;
         --bg-alt: #0f172a;
         --surface: #1e293b;
-        --surface-alt: #042f2e;
+        --surface-alt: #292524;
         --text: #f3f4f6;
         --text-muted: #9ca3af;
         --text-subtle: #9ca3af;
-        --accent: #2dd4bf;
-        --accent-2: #22d3ee;
+        --accent: #fbbf24;
+        --accent-2: #d6d3d1;
         --border: #334155;
-        --border-accent: #115e59;
+        --border-accent: #78350f;
         --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.4), 0 2px 4px -2px rgb(0 0 0 / 0.4);
         --tag-added-bg: #064e3b; --tag-added-fg: #6ee7b7;
-        --tag-changed-bg: #164e63; --tag-changed-fg: #67e8f9;
+        --tag-changed-bg: #292524; --tag-changed-fg: #d6d3d1;
         --tag-fixed-bg: #78350f; --tag-fixed-fg: #fcd34d;
         --tag-removed-bg: #881337; --tag-removed-fg: #fda4af;
       }
@@ -220,11 +220,17 @@
       <div class="wrap">
         <section class="release">
           <div class="release-head">
-            <h2>Split-screen redesign, contact rework &amp; dark-mode polish</h2>
+            <h2>Amber Graphite theme, section tabs, split-screen redesign &amp; dark-mode polish</h2>
             <span class="badge-current">Unreleased</span>
           </div>
           <div class="card">
             <ul>
+              <li><span class="tag added">Added</span><span><strong>Section tabs.</strong> A row of tabs — Home, About, Experience, Projects, Skills, Education, Awards, Interests, Contact — now sits just under the introduction and stays with you as you scroll. Tap one to jump to that part; the tab for wherever you are lights up on its own. Everything is still on one page, so you can keep scrolling instead if you prefer.</span></li>
+              <li><span class="tag changed">Changed</span><span><strong>The page was reordered</strong> so it reads start to finish: about, then experience, projects, skills, education, awards and interests — with <strong>Contact last</strong>, instead of halfway down. <strong>Awards</strong> and <strong>Interests</strong> can now be reached from the menu; previously nothing linked to them.</span></li>
+              <li><span class="tag added">Added</span><span>A <strong>key-skills strip</strong> directly under the introduction — Backend, Gen AI, Data &amp; streaming and Platform — so you can see what I build with straight away.</span></li>
+              <li><span class="tag added">Added</span><span>A hairline <strong>reading-progress bar</strong> across the top of the window, and sections that <strong>ease into place</strong> as you reach them. If your device is set to reduce motion, nothing animates.</span></li>
+              <li><span class="tag changed">Changed</span><span><strong>New colours.</strong> The site has moved from teal and cyan to <strong>warm graphite with amber</strong>: near-black headings and surfaces, with amber kept for the things you can act on — buttons, links, the selected tab and promotions in the career timeline. The browser tab colour and the site icon match, and the changelog and "page not found" pages were restyled to suit.</span></li>
+              <li><span class="tag fixed">Fixed</span><span><strong>Technical Skills</strong> — the skill tags were hard to read in dark mode. They now sit on a lighter pill with brighter text, and turn amber when you hover them.</span></li>
               <li><span class="tag added">Added</span><span><strong>Projects</strong> — four current builds now lead the section: <strong>AI Bridge</strong> (a gateway that puts OpenAI, Claude, Bedrock and others behind one API), <strong>Intent Classifier</strong>, <strong>RAG Generator</strong> (ask questions of your own documents and get answers with citations) and <strong>Memdex</strong>. Also added <strong>Programmers Community</strong> and <strong>Data Structures &amp; Algorithms</strong>, two open-source collections with a few hundred stars and forks between them.</span></li>
               <li><span class="tag added">Added</span><span><strong>Projects</strong> — a <strong>“View on GitHub”</strong> link on every project whose code is public, so you can read it for yourself. The cards for work built at Sirion, Airtel Africa and Housing have no link, because that code is not public.</span></li>
               <li><span class="tag changed">Changed</span><span>The counter beside the Projects heading now shows how many of those builds are <strong>on GitHub</strong>, in place of the old industries count.</span></li>

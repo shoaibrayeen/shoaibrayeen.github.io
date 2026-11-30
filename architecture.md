@@ -6,7 +6,7 @@
 
 ## Overview
 
-A fully static single-page portfolio: one scrolling page composed of self-contained section components, rendered client-side with all content hardcoded in the components themselves. No backend and no CMS — the only network calls are the contact form (Web3Forms) and the resume download (Google Drive). It deploys as a **GitHub Pages user site** served at the domain root `https://shoaibrayeen.github.io/`.
+A fully static single-page portfolio: one scrolling page of self-contained section components behind a sticky section tab bar, rendered client-side with all content hardcoded in the components themselves. No backend and no CMS — the only network calls are the contact form (Web3Forms) and the resume download (Google Drive). It deploys as a **GitHub Pages user site** served at the domain root `https://shoaibrayeen.github.io/`.
 
 **Stack:** Vite 5 · React 18 · TypeScript (loose mode) · React Router 6 · Tailwind CSS + shadcn/ui (Radix) · next-themes (light/dark) · lucide-react icons · sonner toasts. **Type:** Inter (`font-sans`) + JetBrains Mono (`font-mono`) via Google Fonts links in `index.html`, mapped in `tailwind.config.ts`. **Tests:** Vitest 3 + Testing Library (jsdom).
 
@@ -29,14 +29,18 @@ A fully static single-page portfolio: one scrolling page composed of self-contai
 │   ├── apple-touch-icon.png    # 180×180 iOS home-screen icon
 │   ├── profile.png             # hero profile photo (~914 KB)
 │   └── robots.txt              # allow-all crawler rules
+├── ux-preview.html             # UX options prototype (5 structures x 7 palettes, Tailwind CDN) — NOT part of the Vite build
 └── src/
     ├── main.tsx                # mounts <App /> into #root
     ├── App.tsx                 # providers + router ("/" → Index, "*" → NotFound)
     ├── pages/
-    │   ├── Index.tsx           # THE page — composes all sections in order
+    │   ├── Index.tsx           # THE page — Header → Hero → SkillBand → SectionTabs → the 8 content sections → Footer
     │   └── NotFound.tsx        # branded 404 page (teal/cyan, requested-path echo, home/back CTAs, mailto)
     ├── components/             # one component per portfolio section (content lives inside each)
-    │   ├── Header.tsx          # fixed top nav, scroll-blur effect, theme toggle, mobile hamburger
+    │   ├── Header.tsx          # fixed top nav (all 9 sections, scroll-spy underline), scroll-blur effect, theme toggle, mobile hamburger
+    │   ├── SkillBand.tsx       # #key-skills — four-column key-skills strip under the hero (Backend / Gen AI / Data & streaming / Platform)
+    │   ├── SectionTabs.tsx     # #section-tabs — sticky jump bar under the hero; scroll-spy marks the section in view
+    │   ├── ScrollProgress.tsx  # hairline reading-progress bar pinned above the header (decorative, aria-hidden)
     │   ├── Hero.tsx            # #home — split hero: eyebrow/headline/name/bio/CTAs/stack left, photo card + proof chips right; resume download (Google Drive)
     │   ├── About.tsx           # #about — bio, stat cards, 3 expertise cards  ← source of truth for cinema-hub's About Me
     │   ├── Experience.tsx      # #experience — experiences[]: role history (durations/promotions) in the rail, per-company highlight cards right
@@ -51,16 +55,22 @@ A fully static single-page portfolio: one scrolling page composed of self-contai
     │   ├── ThemeToggle.tsx     # sun/moon light↔dark switch (next-themes useTheme), rendered in Header
     │   ├── ResumeSection.tsx   # UNUSED — commented out of Index; resume DL lives in Hero
     │   └── ui/                 # ~47 shadcn/ui primitives (generated; only a few used)
-    ├── hooks/                  # use-mobile (768px media query), use-toast
-    ├── lib/utils.ts            # cn() class merge helper
+    ├── hooks/                  # use-mobile (768px media query), use-toast, use-active-section (scroll-spy), use-reveal-on-scroll
+    ├── lib/
+    │   ├── utils.ts            # cn() class merge helper
+    │   └── sections.ts         # SECTIONS table — the page order + nav labels, shared by Index, Header and SectionTabs
     └── test/                   # vitest setup + suites (see Testing)
 ```
 
 ## Page composition & content model
 
-`Index.tsx` renders every section in a fixed order (Header → Hero → About → Experience → Skills → Projects → Education → Contact → Achievements → Hobbies → Footer) with a fade-in on mount. **Navigation is smooth-scroll to section `id`s** (`scrollIntoView`), not routing — the router only distinguishes `/` from the 404 fallback.
+`Index.tsx` renders every section in one scroll: Header → Hero → SkillBand → SectionTabs → About → Experience → Projects → Skills → Education → Achievements → Hobbies → Contact → Footer, with a fade-in on mount. The order is deliberate — Contact **closes** the page instead of sitting seventh of nine, so the page no longer ends twice.
 
-**Split layout (site-wide UX).** The Hero splits `lg:grid-cols-[1.2fr_0.8fr]` — intro/CTAs/stack left, photo card with proof chips right. Every other section splits `lg:grid-cols-[0.35fr_0.65fr]`: a sticky `SectionHeader` rail (eyebrow + gradient title + accent bar + optional lead) on the left, the section's content on the right. Each rail carries a section summary so it never reads as empty: About and Projects/Education/Achievements park stat tiles there, Skills its Core Competencies badges, Hobbies a decorative icon strip, Contact the LinkedIn/email/GitHub channel cards (the form fills the main column), and Experience the full role history — companies, titles, durations, promotions as a timeline — while the right column holds per-company highlight cards. Below `lg` everything stacks (rail first, centered). `src/test/split-layout.test.tsx` asserts the pattern per section.
+**Section tabs (the jump bar).** `SectionTabs.tsx` is a sticky bar under the hero holding one tab per section. It is a **jump bar, not a pane switcher**: every section stays mounted and a tab simply smooth-scrolls to its section. `useActiveSection` (IntersectionObserver over a band across the middle of the viewport) marks the section in view, in the tab bar and in the header nav, and the active tab scrolls itself into view inside the bar on narrow screens. `src/lib/sections.ts` is the single `SECTIONS` table those three consumers share, so page order and nav can't drift — and every section is reachable from the nav, including Achievements and Hobbies, which previously had no nav entry.
+
+**Scroll chrome.** `ScrollProgress.tsx` draws a 3px reading-progress bar above the header (`aria-hidden`, purely decorative). `useRevealOnScroll` eases sections in as they arrive; it adds both the hidden and revealed classes **at runtime**, so without JS, without IntersectionObserver, or under `prefers-reduced-motion` the page renders fully visible. Hero and the key-skills band are excluded — they are above the fold. Two CSS rules in `src/index.css` support this: `scroll-margin-top` on each section so smooth-scroll clears the fixed header plus the tab bar, and a raised sticky `top` for the in-page SectionHeader rails so they settle below the tab bar rather than under it.
+
+**Split layout (site-wide UX).** The Hero splits `lg:grid-cols-[1.2fr_0.8fr]` — intro/CTAs/stack left, photo card with proof chips right. Every other section splits `lg:grid-cols-[0.35fr_0.65fr]`: a sticky `SectionHeader` rail (eyebrow + gradient title + accent bar + optional lead) on the left, the section's content on the right. Each rail carries a section summary so it never reads as empty: About and Projects/Education/Achievements park stat tiles there, Skills its Core Competencies badges (its skill chips sit on `stone`/`slate-700` pills that hold contrast in both themes), Hobbies a decorative icon strip, Contact the LinkedIn/email/GitHub channel cards (the form fills the main column), and Experience the full role history — companies, titles, durations, promotions as a timeline — while the right column holds per-company highlight cards. Below `lg` everything stacks (rail first, centered). `src/test/split-layout.test.tsx` asserts the pattern per section. Section backdrops alternate — white, gradient, white… — in the page order above, so no two neighbours share a backdrop.
 
 **All content is hardcoded inside each section component** as local data arrays (`experiences[]`, `skillCategories[]`, `projects[]`, `education[]`, `achievements[]`, `hobbies[]`) or inline JSX (Hero, About). There is no shared data file — to edit portfolio content, edit the owning component. No props flow between sections; each is self-contained.
 
@@ -78,17 +88,19 @@ A fully static single-page portfolio: one scrolling page composed of self-contai
 
 `App.tsx`: `ThemeProvider (next-themes, class attribute) → QueryClientProvider → TooltipProvider → Toaster/Sonner → BrowserRouter` (no basename — user site at root) with routes `/` → Index and `*` → NotFound.
 
+Within `/`, section anchors (`#about`, `#experience`, `#projects`, `#skills`, `#education`, `#achievements`, `#hobbies`, `#contact`) are plain fragment links — the router never sees them, and the browser lands correctly because of the `scroll-margin-top` rule.
+
 Deep links on GitHub Pages use the spa-github-pages pair: `public/404.html` (**`pathSegmentsToKeep = 0`**, root domain — unlike a project site) redirects unknown paths to `/?/<path>`, and the decode script in `index.html` restores the URL with `history.replaceState` before React mounts.
 
 `/changelog.html` is the one page **outside** the React app: a static file in `public/` served directly by Pages (so the 404 redirect never fires for it), with its own inline styles, its own theme script, and a link back to `/`. Adding routes to the router does not affect it.
 
 ## Styling
 
-Tailwind utility-first with HSL design tokens in `src/index.css`. Brand palette: **teal/cyan gradients** (`from-teal-600 to-cyan-600`) on headings, CTAs, and accents; section backgrounds alternate white and soft teal gradients. Icons via lucide-react. No custom fonts (system stack).
+Tailwind utility-first with HSL design tokens in `src/index.css`. Brand palette: **Amber Graphite** — a warm-neutral `stone` base carrying the structure (headings, borders, surfaces) with `amber` as the single saturated accent, paired as `from-stone-700 to-amber-700` (dark: `from-stone-200 to-amber-400`) on headings, CTAs, the active section tab, the nav underline, the progress bar and the key-skills band; section backgrounds alternate white and soft stone gradients. Per-item category colours (Skills' category dots, Hobbies/Achievements card tints) stay multi-hued on purpose — they identify items, not the brand. Icons via lucide-react. No custom fonts (system stack).
 
-**User-selectable light/dark theme** (light and dark only — no "system" option; default is light): a Sun/Moon `ThemeToggle` in the Header drives next-themes' `ThemeProvider` (`attribute="class"`, matching Tailwind's `darkMode: ["class"]`; `enableSystem={false}`; `disableTransitionOnChange`). The choice persists in localStorage under the key **`"theme"`** (raw `"light"`/`"dark"`) — note cinema-hub shares this origin, so the key would be shared if that repo ever themes itself. A tiny inline script in `index.html` applies a persisted dark theme to `<html>` **before first paint** (no white flash on reload); it must stay in sync with the provider's `storageKey`. Dark styling is implemented as `dark:` variant classes added alongside the untouched light classes (slate surfaces + teal-tinted gradients, accents brightened to `-400`/`-300`) — the light design is pixel-identical to before the feature. `Footer.tsx` is intentionally identical in both themes (it was already dark). shadcn/ui primitives and sonner toasts flip automatically via the `.dark` token block. `public/changelog.html` carries its own copy of the palette as CSS variables under `html.dark`.
+**User-selectable light/dark theme** (light and dark only — no "system" option; default is light): a Sun/Moon `ThemeToggle` in the Header drives next-themes' `ThemeProvider` (`attribute="class"`, matching Tailwind's `darkMode: ["class"]`; `enableSystem={false}`; `disableTransitionOnChange`). The choice persists in localStorage under the key **`"theme"`** (raw `"light"`/`"dark"`) — note cinema-hub shares this origin, so the key would be shared if that repo ever themes itself. A tiny inline script in `index.html` applies a persisted dark theme to `<html>` **before first paint** (no white flash on reload); it must stay in sync with the provider's `storageKey`. Dark styling is implemented as `dark:` variant classes added alongside the untouched light classes (slate surfaces + stone/amber-tinted gradients, accents brightened to `-400`/`-300`) — the light design is pixel-identical to before the feature. `Footer.tsx` is intentionally identical in both themes (it was already dark). shadcn/ui primitives and sonner toasts flip automatically via the `.dark` token block. `public/changelog.html` carries its own copy of the palette as CSS variables under `html.dark`. The browser/OS chrome colour (`theme-color` in `index.html` and `public/changelog.html`), `public/favicon.svg` and `public/404.html` carry the palette too — change them together.
 
-**Dark-surface elevation rule.** Tailwind's `teal-950` is ~8× brighter than `slate-950`, so a card at `-950` on a `to-teal-950` section is invisible (≈1.0:1 surface contrast). The alternating gradient sections therefore fade to `dark:to-teal-950/50`, neutral cards sit at `dark:bg-slate-800`, and Hobbies' colour-coded cards sit at `-900` with `dark:ring-white/15` for an edge. Brighter card surfaces need brighter body text — Hobbies descriptions use `dark:text-gray-300` where `-400` would drop under 4.5:1.
+**Dark-surface elevation rule.** Tailwind's tinted `-950` shades are far brighter than `slate-950` (this bit first with `teal-950`, ~8×; `amber-950` is warmer but the same trap), so a card at `-950` on a `to-<tint>-950` section is invisible (≈1.0:1 surface contrast). The alternating gradient sections therefore fade to `dark:to-stone-950/50`, neutral cards sit at `dark:bg-slate-800`, and Hobbies' colour-coded cards sit at `-900` with `dark:ring-white/15` for an edge. Brighter card surfaces need brighter body text — Hobbies descriptions use `dark:text-gray-300` where `-400` would drop under 4.5:1.
 
 ## Build & deployment
 

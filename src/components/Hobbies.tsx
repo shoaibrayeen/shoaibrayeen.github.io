@@ -15,8 +15,8 @@ const Hobbies = () => {
     {
       title: "Sports Enthusiast",
       description: "Passionate about Cricket, Carrom, and Badminton - love the strategy and teamwork",
-      icon: <Play size={24} className="text-teal-600 dark:text-teal-400" />,
-      color: "from-teal-50 to-emerald-50 dark:from-teal-900 dark:to-emerald-900"
+      icon: <Play size={24} className="text-stone-600 dark:text-stone-400" />,
+      color: "from-stone-50 to-amber-50 dark:from-stone-900 dark:to-amber-900"
     },
     {
       title: "K-Drama & K-Pop Lover",
@@ -34,7 +34,7 @@ const Hobbies = () => {
       title: "Photography & Travel",
       description: "Capturing moments through photography while exploring new destinations and cultures",
       icon: <Camera size={24} className="text-blue-600 dark:text-blue-400" />,
-      color: "from-blue-50 to-cyan-50 dark:from-blue-900 dark:to-cyan-900"
+      color: "from-blue-50 to-amber-50 dark:from-blue-900 dark:to-amber-900"
     },
     {
       title: "Cafe Hopping",
@@ -55,7 +55,7 @@ const Hobbies = () => {
   ];
 
   return (
-    <section id="hobbies" className="py-20 bg-gradient-to-br from-gray-50 to-teal-50 dark:from-slate-950 dark:to-teal-950/50">
+    <section id="hobbies" className="py-20 bg-white dark:bg-slate-900">
       <div className="container mx-auto px-6">
         <div className="grid grid-cols-1 lg:grid-cols-[0.35fr_0.65fr] gap-12 lg:gap-16 items-start">
           <SectionHeader
@@ -95,7 +95,7 @@ const Hobbies = () => {
                     href={hobby.link.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-5 py-2 bg-white text-teal-700 dark:bg-slate-900 dark:text-teal-300 rounded-full text-sm font-semibold border border-teal-200 dark:border-teal-700 shadow-sm hover:bg-gradient-to-r hover:from-teal-600 hover:to-cyan-600 hover:text-white hover:border-transparent dark:hover:text-white dark:hover:border-transparent transition-all duration-200"
+                    className="inline-flex items-center gap-2 px-5 py-2 bg-white text-stone-700 dark:bg-slate-900 dark:text-stone-300 rounded-full text-sm font-semibold border border-stone-200 dark:border-stone-700 shadow-sm hover:bg-gradient-to-r hover:from-stone-600 hover:to-amber-600 hover:text-white hover:border-transparent dark:hover:text-white dark:hover:border-transparent transition-all duration-200"
                   >
                     {hobby.link.label}
                     <ExternalLink size={16} />

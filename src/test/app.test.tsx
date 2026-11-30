@@ -15,6 +15,7 @@ describe("routing", () => {
       screen.getAllByRole("heading", { level: 1, name: /mohd shoaib rayeen/i }).length
     ).toBeGreaterThanOrEqual(1);
     expect(screen.getByRole("heading", { name: /about me/i })).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: /^sections$/i })).toBeInTheDocument();
   });
 
   it("renders the 404 fallback for unknown routes", () => {

@@ -6,12 +6,12 @@ const Skills = () => {
     {
       title: 'Programming Languages',
       skills: ['Java', 'Go (Golang)', 'Python', 'Ruby', 'JavaScript', 'TypeScript'],
-      color: 'bg-teal-500'
+      color: 'bg-stone-500'
     },
     {
       title: 'Frameworks',
       skills: ['Spring Boot', 'Golang', 'Ruby on Rails', 'Django', 'Flask', 'FastAPI'],
-      color: 'bg-cyan-500'
+      color: 'bg-amber-500'
     },
     {
       title: 'AI & Machine Learning',
@@ -66,7 +66,7 @@ const Skills = () => {
   ];
 
   return (
-    <section id="skills" className="py-20 bg-white dark:bg-slate-900">
+    <section id="skills" className="py-20 bg-gradient-to-br from-gray-50 to-stone-50 dark:from-slate-950 dark:to-stone-950/50">
       <div className="container mx-auto px-6">
         <div className="grid grid-cols-1 lg:grid-cols-[0.35fr_0.65fr] gap-12 lg:gap-16 items-start">
           <SectionHeader
@@ -97,7 +97,7 @@ const Skills = () => {
                 ].map((competency, index) => (
                   <span
                     key={index}
-                    className="px-4 py-2 bg-gradient-to-r from-teal-600 to-cyan-600 text-white rounded-full text-xs font-medium hover:scale-105 transition-transform duration-200"
+                    className="px-4 py-2 bg-gradient-to-r from-stone-600 to-amber-600 text-white rounded-full text-xs font-medium hover:scale-105 transition-transform duration-200"
                   >
                     {competency}
                   </span>
@@ -118,7 +118,7 @@ const Skills = () => {
                 {category.skills.map((skill, skillIndex) => (
                   <span
                     key={skillIndex}
-                    className="px-3 py-1 bg-teal-100 text-teal-700 dark:bg-teal-900 dark:text-teal-300 rounded-full text-xs font-medium hover:bg-teal-200 dark:hover:bg-teal-800 transition-colors duration-200"
+                    className="px-3 py-1 bg-stone-100 text-stone-800 border border-stone-200 dark:bg-slate-700 dark:text-stone-100 dark:border-slate-600 rounded-full text-xs font-medium hover:bg-amber-100 hover:text-amber-900 hover:border-amber-200 dark:hover:bg-amber-900 dark:hover:text-amber-100 dark:hover:border-amber-800 transition-colors duration-200"
                   >
                     {skill}
                   </span>

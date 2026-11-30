@@ -99,6 +99,6 @@ describe("NotFound page", () => {
     expect(backdrop!.className).toContain("dark:via-slate-900");
     const code = screen.getByText("/dark-theme-check");
     expect(code.className).toContain("dark:bg-slate-800");
-    expect(code.className).toContain("dark:text-teal-300");
+    expect(code.className).toContain("dark:text-stone-300");
   });
 });

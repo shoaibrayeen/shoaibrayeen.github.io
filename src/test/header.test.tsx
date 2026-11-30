@@ -2,16 +2,9 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, within, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import Header from "@/components/Header";
+import { NAV_SECTIONS } from "@/lib/sections";
 
-const NAV_ITEMS = [
-  "home",
-  "about",
-  "experience",
-  "skills",
-  "projects",
-  "education",
-  "contact",
-];
+const NAV_LABELS = NAV_SECTIONS.map((section) => section.label);
 
 const getHamburgerButton = (state: "open" | "close" = "open") =>
   screen.getByRole("button", {
@@ -30,13 +23,16 @@ describe("Header", () => {
     ).toBeInTheDocument();
   });
 
-  it("renders all nav items in the desktop navigation", () => {
+  it("renders a nav item for every section, including Awards and Interests", () => {
     render(<Header />);
     const nav = screen.getByRole("navigation");
-    for (const item of NAV_ITEMS) {
-      expect(within(nav).getByRole("button", { name: item })).toBeInTheDocument();
+    for (const label of NAV_LABELS) {
+      expect(within(nav).getByRole("button", { name: label })).toBeInTheDocument();
     }
-    expect(within(nav).getAllByRole("button")).toHaveLength(NAV_ITEMS.length);
+    expect(within(nav).getAllByRole("button")).toHaveLength(NAV_LABELS.length);
+    // The two sections the old nav could not reach.
+    expect(NAV_LABELS).toContain("Awards");
+    expect(NAV_LABELS).toContain("Interests");
   });
 
   it("scrolls smoothly to the target section when a nav item is clicked", async () => {
@@ -48,7 +44,7 @@ describe("Header", () => {
 
     try {
       render(<Header />);
-      await user.click(screen.getByRole("button", { name: "about" }));
+      await user.click(screen.getByRole("button", { name: "About" }));
 
       expect(scrollSpy).toHaveBeenCalledTimes(1);
       expect(scrollSpy).toHaveBeenCalledWith({ behavior: "smooth" });
@@ -63,7 +59,7 @@ describe("Header", () => {
     const scrollSpy = vi.spyOn(HTMLElement.prototype, "scrollIntoView");
 
     render(<Header />);
-    await user.click(screen.getByRole("button", { name: "contact" }));
+    await user.click(screen.getByRole("button", { name: "Contact" }));
 
     expect(scrollSpy).not.toHaveBeenCalled();
   });
@@ -80,9 +76,9 @@ describe("Header", () => {
     const navs = screen.getAllByRole("navigation");
     expect(navs).toHaveLength(2);
     const mobileNav = navs[1];
-    for (const item of NAV_ITEMS) {
+    for (const label of NAV_LABELS) {
       expect(
-        within(mobileNav).getByRole("button", { name: item })
+        within(mobileNav).getByRole("button", { name: label })
       ).toBeInTheDocument();
     }
   });
@@ -110,7 +106,7 @@ describe("Header", () => {
       await user.click(getHamburgerButton());
 
       const mobileNav = screen.getAllByRole("navigation")[1];
-      await user.click(within(mobileNav).getByRole("button", { name: "skills" }));
+      await user.click(within(mobileNav).getByRole("button", { name: "Skills" }));
 
       expect(scrollSpy).toHaveBeenCalledWith({ behavior: "smooth" });
       expect(scrollSpy.mock.contexts[0]).toBe(skillsSection);
@@ -118,6 +114,18 @@ describe("Header", () => {
     } finally {
       skillsSection.remove();
     }
+  });
+
+  it("marks the section in view as the current nav item", () => {
+    render(<Header />);
+    // No IntersectionObserver callback has fired, so the spy falls back to the
+    // first section — the nav always marks exactly one item.
+    const nav = screen.getByRole("navigation");
+    const current = within(nav)
+      .getAllByRole("button")
+      .filter((button) => button.getAttribute("aria-current") === "true");
+    expect(current).toHaveLength(1);
+    expect(current[0]).toHaveTextContent("Home");
   });
 
   it("renders the theme toggle outside both navigations", async () => {

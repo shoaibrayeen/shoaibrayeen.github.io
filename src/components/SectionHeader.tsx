@@ -11,14 +11,14 @@ type SectionHeaderProps = {
 // title, optional lead line, plus any extra rail content (e.g. About's stats).
 const SectionHeader = ({ eyebrow, title, lead, children }: SectionHeaderProps) => (
   <div className="lg:sticky lg:top-28 text-center lg:text-left">
-    <p className="text-sm font-bold uppercase tracking-[0.2em] text-teal-700 dark:text-teal-300 mb-4">
+    <p className="text-sm font-bold uppercase tracking-[0.2em] text-stone-700 dark:text-stone-300 mb-4">
       {eyebrow}
     </p>
-    <h2 className="text-3xl md:text-4xl font-bold mb-4 bg-gradient-to-r from-teal-600 to-cyan-600 dark:from-teal-400 dark:to-cyan-400 bg-clip-text text-transparent">
+    <h2 className="text-3xl md:text-4xl font-bold mb-4 bg-gradient-to-r from-stone-600 to-amber-600 dark:from-stone-400 dark:to-amber-400 bg-clip-text text-transparent">
       {title}
     </h2>
     <div
-      className="h-1 w-12 rounded-full bg-gradient-to-r from-teal-600 to-cyan-600 dark:from-teal-400 dark:to-cyan-400 mb-6 mx-auto lg:mx-0"
+      className="h-1 w-12 rounded-full bg-gradient-to-r from-stone-600 to-amber-600 dark:from-stone-400 dark:to-amber-400 mb-6 mx-auto lg:mx-0"
       aria-hidden="true"
     ></div>
     {lead && (

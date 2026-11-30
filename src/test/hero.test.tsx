@@ -83,47 +83,49 @@ describe("Hero section", () => {
     expect(screen.getByText("Legal-tech · Fintech · Real Estate")).toBeInTheDocument();
   });
 
-  it("scrolls to the projects section when 'View My Work' is clicked", async () => {
+  it("opens the projects pane and scrolls to the dossier when 'View My Work' is clicked", async () => {
     const user = userEvent.setup();
     render(<Hero />);
 
-    const projects = document.createElement("div");
-    projects.id = "projects";
-    document.body.appendChild(projects);
-    const scrollSpy = vi.spyOn(projects, "scrollIntoView");
+    const dossier = document.createElement("div");
+    dossier.id = "dossier";
+    document.body.appendChild(dossier);
+    const scrollSpy = vi.spyOn(dossier, "scrollIntoView");
 
     try {
       await user.click(screen.getByRole("button", { name: "View My Work" }));
+      expect(window.location.hash).toBe("#projects");
       expect(scrollSpy).toHaveBeenCalledTimes(1);
       expect(scrollSpy).toHaveBeenCalledWith({ behavior: "smooth" });
     } finally {
-      projects.remove();
+      dossier.remove();
     }
   });
 
-  it("scrolls to the contact section when 'Get In Touch' is clicked", async () => {
+  it("opens the contact pane and scrolls to the dossier when 'Get In Touch' is clicked", async () => {
     const user = userEvent.setup();
     render(<Hero />);
 
-    const contact = document.createElement("div");
-    contact.id = "contact";
-    document.body.appendChild(contact);
-    const scrollSpy = vi.spyOn(contact, "scrollIntoView");
+    const dossier = document.createElement("div");
+    dossier.id = "dossier";
+    document.body.appendChild(dossier);
+    const scrollSpy = vi.spyOn(dossier, "scrollIntoView");
 
     try {
       await user.click(screen.getByRole("button", { name: "Get In Touch" }));
+      expect(window.location.hash).toBe("#contact");
       expect(scrollSpy).toHaveBeenCalledTimes(1);
       expect(scrollSpy).toHaveBeenCalledWith({ behavior: "smooth" });
     } finally {
-      contact.remove();
+      dossier.remove();
     }
   });
 
   it("does not scroll anything when the target section is missing", async () => {
     const user = userEvent.setup();
     render(<Hero />);
-    // Precondition: no #projects element exists in this test's DOM.
-    expect(document.getElementById("projects")).toBeNull();
+    // Precondition: no #dossier element exists in this test's DOM.
+    expect(document.getElementById("dossier")).toBeNull();
 
     const protoScrollSpy = vi.spyOn(HTMLElement.prototype, "scrollIntoView");
     await user.click(screen.getByRole("button", { name: "View My Work" }));
@@ -168,6 +170,6 @@ describe("Hero section", () => {
     expect(backdrop!.className).toContain("dark:via-slate-900");
     expect(
       screen.getByRole("heading", { level: 2, name: "Mohd Shoaib Rayeen" }).className
-    ).toContain("dark:from-teal-400");
+    ).toContain("dark:from-stone-400");
   });
 });

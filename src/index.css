@@ -99,3 +99,34 @@
     @apply bg-background text-foreground;
   }
 }
+@layer components {
+  /* Smooth-scrolling to a section has to clear the fixed header and the
+     sticky section tab bar, or the section's own heading lands underneath
+     them. scroll-margin-top is what scrollIntoView honours. */
+  main section[id] {
+    scroll-margin-top: 8.5rem;
+  }
+
+  /* Each section's SectionHeader rail sticks at top-28 (7rem), which would
+     slide under the tab bar. Inside the page, stick below it instead. Matches
+     Tailwind's `lg`, the breakpoint where that rail turns sticky at all. */
+  @media (min-width: 1024px) {
+    main section[id] > .container > .grid > div:first-child {
+      top: 10.5rem;
+    }
+  }
+
+  /* Sections rise into place as they scroll in. Both classes are added by
+     use-reveal-on-scroll at runtime, so without JS — or under
+     prefers-reduced-motion — the page renders fully visible. */
+  .will-reveal {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+
+  .will-reveal.is-revealed {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+  }
+}

@@ -105,7 +105,7 @@ const Projects = () => {
   ];
 
   return (
-    <section id="projects" className="py-20 bg-gradient-to-br from-gray-50 to-teal-50 dark:from-slate-950 dark:to-teal-950/50">
+    <section id="projects" className="py-20 bg-white dark:bg-slate-900">
       <div className="container mx-auto px-6">
         <div className="grid grid-cols-1 lg:grid-cols-[0.35fr_0.65fr] gap-12 lg:gap-16 items-start">
           <SectionHeader
@@ -114,12 +114,12 @@ const Projects = () => {
             lead="A showcase of scalable systems, AI integrations, and distributed computing solutions I've built."
           >
             <div className="grid grid-cols-2 gap-4 max-w-md mx-auto lg:mx-0 mt-8">
-              <div className="text-center p-4 bg-teal-50 dark:bg-teal-950 rounded-lg">
-                <div className="text-3xl font-extrabold text-teal-600 dark:text-teal-400">{projects.length}</div>
+              <div className="text-center p-4 bg-stone-50 dark:bg-stone-950 rounded-lg">
+                <div className="text-3xl font-extrabold text-stone-600 dark:text-stone-400">{projects.length}</div>
                 <div className="text-sm text-gray-600 dark:text-gray-400">Featured Builds</div>
               </div>
-              <div className="text-center p-4 bg-cyan-50 dark:bg-cyan-950 rounded-lg">
-                <div className="text-3xl font-extrabold text-cyan-600 dark:text-cyan-400">
+              <div className="text-center p-4 bg-amber-50 dark:bg-amber-950 rounded-lg">
+                <div className="text-3xl font-extrabold text-amber-600 dark:text-amber-400">
                   {projects.filter((project) => project.github).length}
                 </div>
                 <div className="text-sm text-gray-600 dark:text-gray-400">On GitHub</div>
@@ -140,14 +140,14 @@ const Projects = () => {
             >
               <div className="p-6 flex flex-col flex-1">
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-xl font-bold text-gray-800 dark:text-gray-100 group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors duration-200">
+                  <h3 className="text-xl font-bold text-gray-800 dark:text-gray-100 group-hover:text-stone-600 dark:group-hover:text-stone-400 transition-colors duration-200">
                     {project.title}
                   </h3>
-                  <div className="w-3 h-3 bg-teal-500 rounded-full group-hover:bg-cyan-500 transition-colors duration-200"></div>
+                  <div className="w-3 h-3 bg-stone-500 rounded-full group-hover:bg-amber-500 transition-colors duration-200"></div>
                 </div>
 
                 <div className="mb-4">
-                  <span className="text-xs font-medium text-teal-600 bg-teal-50 dark:text-teal-300 dark:bg-teal-900 px-3 py-1 rounded-full">
+                  <span className="text-xs font-medium text-stone-600 bg-stone-50 dark:text-stone-300 dark:bg-stone-900 px-3 py-1 rounded-full">
                     {project.tech}
                   </span>
                 </div>
@@ -163,7 +163,7 @@ const Projects = () => {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`${project.title} on GitHub`}
-                      className="inline-flex items-center gap-2 text-sm font-semibold text-teal-700 dark:text-teal-300 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors duration-200"
+                      className="inline-flex items-center gap-2 text-sm font-semibold text-stone-700 dark:text-stone-300 hover:text-amber-600 dark:hover:text-amber-400 transition-colors duration-200"
                     >
                       <Github size={16} />
                       View on GitHub
@@ -172,7 +172,7 @@ const Projects = () => {
                 )}
               </div>
 
-              <div className="h-1 bg-gradient-to-r from-teal-500 to-cyan-500 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></div>
+              <div className="h-1 bg-gradient-to-r from-stone-500 to-amber-500 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></div>
             </div>
           ))}
           </div>

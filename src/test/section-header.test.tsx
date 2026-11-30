@@ -9,7 +9,7 @@ describe("SectionHeader (shared split-layout rail)", () => {
     const title = screen.getByRole("heading", { level: 2, name: "Experience" });
     expect(title).toBeInTheDocument();
     expect(title.className).toContain("bg-clip-text");
-    expect(title.className).toContain("dark:from-teal-400");
+    expect(title.className).toContain("dark:from-stone-400");
     // Type scale: section headings are 30px, 36px from md up.
     expect(title.className).toContain("text-3xl");
     expect(title.className).toContain("md:text-4xl");

@@ -24,9 +24,9 @@ const ResumeSection = () => {
   };
 
   return (
-    <section id="resume" className="py-16 bg-gradient-to-br from-cyan-50 via-white to-emerald-50">
+    <section id="resume" className="py-16 bg-gradient-to-br from-amber-50 via-white to-amber-50">
       <div className="container mx-auto max-w-2xl px-6 text-center">
-        <h2 className="text-3xl md:text-4xl font-bold mb-4 bg-gradient-to-r from-teal-600 to-cyan-600 bg-clip-text text-transparent">
+        <h2 className="text-3xl md:text-4xl font-bold mb-4 bg-gradient-to-r from-stone-600 to-amber-600 bg-clip-text text-transparent">
           Download My CV
         </h2>
         <p className="text-lg text-gray-700 mb-8">
@@ -36,7 +36,7 @@ const ResumeSection = () => {
           onClick={handleDownloadResume}
           variant="default"
           size="lg"
-          className="gap-2 bg-gradient-to-r from-teal-600 to-cyan-600 text-white hover:from-teal-700 hover:to-cyan-700 shadow-lg px-8 py-4 font-semibold rounded-full text-lg"
+          className="gap-2 bg-gradient-to-r from-stone-600 to-amber-600 text-white hover:from-stone-700 hover:to-amber-700 shadow-lg px-8 py-4 font-semibold rounded-full text-lg"
         >
           <Download size={24} className="inline-block" />
           Download CV

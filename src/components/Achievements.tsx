@@ -42,7 +42,7 @@ const Achievements = () => {
 
 
   return (
-    <section id="achievements" className="py-20 bg-gradient-to-br from-gray-50 to-teal-50 dark:from-slate-950 dark:to-teal-950/50">
+    <section id="achievements" className="py-20 bg-gradient-to-br from-gray-50 to-stone-50 dark:from-slate-950 dark:to-stone-950/50">
       <div className="container mx-auto px-6">
         <div className="grid grid-cols-1 lg:grid-cols-[0.35fr_0.65fr] gap-12 lg:gap-16 items-start">
           <SectionHeader
@@ -51,16 +51,16 @@ const Achievements = () => {
             lead="Recognition, leadership roles, and contributions to the community."
           >
             <div className="grid grid-cols-3 gap-4 max-w-md mx-auto lg:mx-0 mt-8">
-              <div className="text-center p-4 bg-teal-50 dark:bg-teal-950 rounded-lg">
-                <div className="text-3xl font-extrabold text-teal-600 dark:text-teal-400">{achievements.length}</div>
+              <div className="text-center p-4 bg-stone-50 dark:bg-stone-950 rounded-lg">
+                <div className="text-3xl font-extrabold text-stone-600 dark:text-stone-400">{achievements.length}</div>
                 <div className="text-sm text-gray-600 dark:text-gray-400">Award</div>
               </div>
-              <div className="text-center p-4 bg-cyan-50 dark:bg-cyan-950 rounded-lg">
-                <div className="text-3xl font-extrabold text-cyan-600 dark:text-cyan-400">{certifications.length}</div>
+              <div className="text-center p-4 bg-amber-50 dark:bg-amber-950 rounded-lg">
+                <div className="text-3xl font-extrabold text-amber-600 dark:text-amber-400">{certifications.length}</div>
                 <div className="text-sm text-gray-600 dark:text-gray-400">Certification</div>
               </div>
-              <div className="text-center p-4 bg-emerald-50 dark:bg-emerald-950 rounded-lg">
-                <div className="text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">{positions.length}</div>
+              <div className="text-center p-4 bg-amber-50 dark:bg-amber-950 rounded-lg">
+                <div className="text-3xl font-extrabold text-amber-600 dark:text-amber-400">{positions.length}</div>
                 <div className="text-sm text-gray-600 dark:text-gray-400">Leadership Roles</div>
               </div>
             </div>
@@ -74,7 +74,7 @@ const Achievements = () => {
               Achievements
             </h3>
             {achievements.map((achievement, index) => (
-              <div key={index} className="border-l-4 border-teal-500 pl-4 mb-4">
+              <div key={index} className="border-l-4 border-stone-500 pl-4 mb-4">
                 <h4 className="font-semibold text-gray-800 dark:text-gray-100">{achievement.title}</h4>
                 <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">{achievement.description}</p>
               </div>
@@ -91,7 +91,7 @@ const Achievements = () => {
               {certifications.map((cert, index) => (
                 <div key={index} className="border-l-4 border-amber-500 pl-4">
                   <h4 className="font-semibold text-gray-800 dark:text-gray-100">{cert.title}</h4>
-                  <p className="text-sm text-amber-600 dark:text-amber-400 font-medium">{cert.organization}, {cert.year}</p>
+                  <p className="text-sm text-amber-700 dark:text-amber-400 font-medium">{cert.organization}, {cert.year}</p>
                 </div>
               ))}
             </div>
@@ -105,9 +105,9 @@ const Achievements = () => {
             </h3>
             <div className="space-y-4">
               {positions.map((position, index) => (
-                <div key={index} className="border-l-4 border-cyan-500 pl-4">
+                <div key={index} className="border-l-4 border-amber-500 pl-4">
                   <h4 className="font-semibold text-gray-800 dark:text-gray-100">{position.title}</h4>
-                  <p className="text-sm text-cyan-600 dark:text-cyan-400 font-medium">{position.organization}</p>
+                  <p className="text-sm text-amber-700 dark:text-amber-400 font-medium">{position.organization}</p>
                 </div>
               ))}
             </div>

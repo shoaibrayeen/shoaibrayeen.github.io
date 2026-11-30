@@ -90,6 +90,6 @@ describe("Education section", () => {
       .getByRole("heading", { name: /MCA \(Master of Computer Applications\)/i })
       .closest(".bg-gradient-to-r") as HTMLElement;
     expect(card).not.toBeNull();
-    expect(card.className).toContain("dark:from-teal-950");
+    expect(card.className).toContain("dark:from-stone-950");
   });
 });

@@ -248,7 +248,7 @@ describe("Contact section", () => {
   it("carries dark-theme classes on the section and all three form fields", () => {
     const { container } = render(<Contact />);
     expect(container.querySelector("section#contact")!.className).toContain(
-      "dark:bg-slate-900"
+      "dark:from-slate-950"
     );
     const fields = [
       screen.getByLabelText(/your name/i),

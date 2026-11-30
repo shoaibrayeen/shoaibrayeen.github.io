@@ -57,7 +57,7 @@ const Contact = () => {
   };
 
   return (
-    <section id="contact" className="py-20 bg-white dark:bg-slate-900">
+    <section id="contact" className="py-20 bg-gradient-to-br from-gray-50 to-stone-50 dark:from-slate-950 dark:to-stone-950/50">
       <div className="container mx-auto px-6">
         <div className="grid grid-cols-1 lg:grid-cols-[0.35fr_0.65fr] gap-12 lg:gap-16 items-start">
           <SectionHeader
@@ -86,10 +86,10 @@ const Contact = () => {
 
               <button
                 onClick={handleEmailClick}
-                className="group w-full flex items-center gap-4 p-4 bg-gradient-to-br from-teal-50 to-cyan-50 dark:from-teal-950 dark:to-cyan-950 rounded-xl hover:shadow-lg transition-all duration-300 hover:scale-[1.02]"
+                className="group w-full flex items-center gap-4 p-4 bg-gradient-to-br from-stone-50 to-amber-50 dark:from-stone-950 dark:to-amber-950 rounded-xl hover:shadow-lg transition-all duration-300 hover:scale-[1.02]"
               >
-                <span className="w-12 h-12 shrink-0 bg-teal-100 dark:bg-teal-900 rounded-full flex items-center justify-center group-hover:bg-teal-200 dark:group-hover:bg-teal-800 transition-colors duration-300">
-                  <Mail size={22} className="text-teal-600 dark:text-teal-400" />
+                <span className="w-12 h-12 shrink-0 bg-stone-100 dark:bg-stone-900 rounded-full flex items-center justify-center group-hover:bg-stone-200 dark:group-hover:bg-stone-800 transition-colors duration-300">
+                  <Mail size={22} className="text-stone-600 dark:text-stone-400" />
                 </span>
                 <span className="text-left min-w-0">
                   <span className="block text-base font-bold text-gray-800 dark:text-gray-100">Email</span>
@@ -118,7 +118,7 @@ const Contact = () => {
           {/* Ready to Collaborate — invitation and message form in one card,
               filling the main column; the direct channels sit in the rail. */}
           <div>
-            <div className="bg-gradient-to-br from-gray-50 to-teal-50 dark:from-slate-800 dark:to-teal-950 rounded-xl p-8 shadow-sm">
+            <div className="bg-gradient-to-br from-gray-50 to-stone-50 dark:from-slate-800 dark:to-stone-950 rounded-xl p-8 shadow-sm">
               <h3 className="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-4 text-center">
                 Ready to Collaborate?
               </h3>
@@ -141,7 +141,7 @@ const Contact = () => {
                       name="name"
                       required
                       placeholder="John Doe"
-                      className="w-full px-4 py-3 rounded-lg border border-gray-200 bg-white text-gray-800 placeholder-gray-400 dark:border-slate-600 dark:bg-slate-900 dark:text-gray-100 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all duration-200"
+                      className="w-full px-4 py-3 rounded-lg border border-gray-200 bg-white text-gray-800 placeholder-gray-400 dark:border-slate-600 dark:bg-slate-900 dark:text-gray-100 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-stone-500 focus:border-transparent transition-all duration-200"
                     />
                   </div>
                   <div>
@@ -154,7 +154,7 @@ const Contact = () => {
                       name="email"
                       required
                       placeholder="john@example.com"
-                      className="w-full px-4 py-3 rounded-lg border border-gray-200 bg-white text-gray-800 placeholder-gray-400 dark:border-slate-600 dark:bg-slate-900 dark:text-gray-100 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all duration-200"
+                      className="w-full px-4 py-3 rounded-lg border border-gray-200 bg-white text-gray-800 placeholder-gray-400 dark:border-slate-600 dark:bg-slate-900 dark:text-gray-100 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-stone-500 focus:border-transparent transition-all duration-200"
                     />
                   </div>
                 </div>
@@ -169,7 +169,7 @@ const Contact = () => {
                     required
                     rows={5}
                     placeholder="Tell me about your project or idea..."
-                    className="w-full px-4 py-3 rounded-lg border border-gray-200 bg-white text-gray-800 placeholder-gray-400 dark:border-slate-600 dark:bg-slate-900 dark:text-gray-100 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all duration-200 resize-none"
+                    className="w-full px-4 py-3 rounded-lg border border-gray-200 bg-white text-gray-800 placeholder-gray-400 dark:border-slate-600 dark:bg-slate-900 dark:text-gray-100 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-stone-500 focus:border-transparent transition-all duration-200 resize-none"
                   />
                 </div>
 
@@ -177,7 +177,7 @@ const Contact = () => {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="bg-gradient-to-r from-teal-600 to-cyan-600 text-white px-10 py-4 rounded-full font-semibold hover:scale-105 transition-transform duration-200 shadow-lg hover:shadow-xl hover:from-teal-700 hover:to-cyan-700 disabled:opacity-60 disabled:hover:scale-100 disabled:cursor-not-allowed inline-flex items-center gap-2"
+                    className="bg-gradient-to-r from-stone-600 to-amber-600 text-white px-10 py-4 rounded-full font-semibold hover:scale-105 transition-transform duration-200 shadow-lg hover:shadow-xl hover:from-stone-700 hover:to-amber-700 disabled:opacity-60 disabled:hover:scale-100 disabled:cursor-not-allowed inline-flex items-center gap-2"
                   >
                     {isSubmitting ? (
                       <>

@@ -118,11 +118,14 @@ describe("Skills section", () => {
   it("carries dark-theme classes on the section and skill chips", () => {
     const { container } = render(<Skills />);
     expect(container.querySelector("section#skills")!.className).toContain(
-      "dark:bg-slate-900"
+      "dark:from-slate-950"
     );
     // Scope to the category card — "Java" is also a competency badge in the rail.
+    // Chips sit on a raised slate pill with near-white text so they stay
+    // legible on the dark card (the old stone-on-stone pill did not).
     const chip = within(getCategoryCard("Programming Languages")).getByText("Java");
-    expect(chip.className).toContain("dark:bg-teal-900");
-    expect(chip.className).toContain("dark:text-teal-300");
+    expect(chip.className).toContain("dark:bg-slate-700");
+    expect(chip.className).toContain("dark:text-stone-100");
+    expect(chip.className).toContain("dark:hover:bg-amber-900");
   });
 });

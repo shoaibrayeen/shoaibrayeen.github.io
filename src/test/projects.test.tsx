@@ -125,10 +125,10 @@ describe("Projects section", () => {
   it("carries dark-theme classes on the section and card titles", () => {
     const { container } = render(<Projects />);
     expect(container.querySelector("section#projects")!.className).toContain(
-      "dark:from-slate-950"
+      "dark:bg-slate-900"
     );
     const title = screen.getByRole("heading", { name: "Talk-to-Document" });
     expect(title.className).toContain("dark:text-gray-100");
-    expect(title.className).toContain("dark:group-hover:text-teal-400");
+    expect(title.className).toContain("dark:group-hover:text-stone-400");
   });
 });

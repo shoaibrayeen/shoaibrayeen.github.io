@@ -89,7 +89,7 @@ const Experience = () => {
         <ul className="space-y-1 ml-4">
           {achievement.items.map((item, idx) => (
             <li key={idx} className="flex items-start space-x-2">
-              <span className="text-teal-600 dark:text-teal-400 mt-1.5">•</span>
+              <span className="text-stone-600 dark:text-stone-400 mt-1.5">•</span>
               <span className="text-gray-700 dark:text-gray-300">{item}</span>
             </li>
           ))}
@@ -99,7 +99,7 @@ const Experience = () => {
   };
 
   return (
-    <section id="experience" className="py-20 bg-gradient-to-br from-gray-50 to-teal-50 dark:from-slate-950 dark:to-teal-950/50">
+    <section id="experience" className="py-20 bg-gradient-to-br from-gray-50 to-stone-50 dark:from-slate-950 dark:to-stone-950/50">
       <div className="container mx-auto px-6">
         <div className="grid grid-cols-1 lg:grid-cols-[0.35fr_0.65fr] gap-12 lg:gap-16 items-start">
           <SectionHeader
@@ -112,29 +112,29 @@ const Experience = () => {
             <div className="mt-10 space-y-8 text-left max-w-md mx-auto lg:mx-0">
               {experiences.map((exp, index) => (
                 <div key={index} className="relative pl-6">
-                  <div className="absolute left-0 top-1.5 w-3 h-3 bg-teal-600 dark:bg-teal-400 rounded-full border-2 border-white dark:border-slate-900 shadow"></div>
+                  <div className="absolute left-0 top-1.5 w-3 h-3 bg-stone-600 dark:bg-stone-400 rounded-full border-2 border-white dark:border-slate-900 shadow"></div>
                   {index !== experiences.length - 1 && (
-                    <div className="absolute left-[5px] top-6 -bottom-8 w-px bg-teal-200 dark:bg-teal-800"></div>
+                    <div className="absolute left-[5px] top-6 -bottom-8 w-px bg-stone-200 dark:bg-stone-800"></div>
                   )}
 
-                  <h3 className="text-lg font-bold text-teal-600 dark:text-teal-400 mb-3">{exp.company}</h3>
+                  <h3 className="text-lg font-bold text-stone-600 dark:text-stone-400 mb-3">{exp.company}</h3>
 
                   {exp.positions ? (
                     <div className="space-y-4">
                       {exp.positions.map((pos, posIndex) => (
-                        <div key={posIndex} className="border-l-2 border-teal-200 dark:border-teal-800 pl-3">
+                        <div key={posIndex} className="border-l-2 border-stone-200 dark:border-stone-800 pl-3">
                           <div>
                             <h4 className="text-sm font-semibold text-gray-800 dark:text-gray-100">{pos.title}</h4>
                             <span className="text-xs font-medium text-gray-500 dark:text-gray-400">{pos.duration}</span>
                           </div>
                           {pos.promotion && (
-                            <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium mt-1">{pos.promotion}</p>
+                            <p className="text-xs text-amber-700 dark:text-amber-400 font-medium mt-1">{pos.promotion}</p>
                           )}
                         </div>
                       ))}
                     </div>
                   ) : (
-                    <div className="border-l-2 border-teal-200 dark:border-teal-800 pl-3">
+                    <div className="border-l-2 border-stone-200 dark:border-stone-800 pl-3">
                       <h4 className="text-sm font-semibold text-gray-800 dark:text-gray-100">{exp.position}</h4>
                       <span className="text-xs font-medium text-gray-500 dark:text-gray-400">{exp.duration}</span>
                     </div>
@@ -147,14 +147,14 @@ const Experience = () => {
           <div className="space-y-8">
             {experiences.map((exp, index) => (
               <div key={index} className="bg-white dark:bg-slate-800 rounded-xl shadow-lg p-8">
-                <p className="text-xs font-bold uppercase tracking-[0.15em] text-teal-600 dark:text-teal-400 mb-4">
+                <p className="text-xs font-bold uppercase tracking-[0.15em] text-stone-600 dark:text-stone-400 mb-4">
                   {exp.company} · Highlights
                 </p>
                 <div className="space-y-2">
                   {exp.achievements.map((achievement, idx) => (
                     <div key={idx} className="flex items-start space-x-2">
                       {typeof achievement === 'string' && (
-                        <span className="text-teal-600 dark:text-teal-400 mt-1.5">•</span>
+                        <span className="text-stone-600 dark:text-stone-400 mt-1.5">•</span>
                       )}
                       <div className="flex-1">
                         {renderAchievement(achievement)}
