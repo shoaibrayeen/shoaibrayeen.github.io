@@ -1,0 +1,906 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UX Options Preview — shoaibrayeen.github.io</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>
+tailwind.config = {
+  darkMode: 'class',
+  theme: { extend: { colors: {
+    brand:  {50:'var(--b50)',100:'var(--b100)',300:'var(--b300)',400:'var(--b400)',500:'var(--b500)',600:'var(--b600)',700:'var(--b700)',800:'var(--b800)',900:'var(--b900)',950:'var(--b950)'},
+    accent: {50:'var(--a50)',100:'var(--a100)',300:'var(--a300)',400:'var(--a400)',500:'var(--a500)',600:'var(--a600)',700:'var(--a700)',800:'var(--a800)',900:'var(--a900)',950:'var(--a950)'}
+  }}}
+};
+</script>
+<style>
+  html { scroll-behavior: smooth; }
+  body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  #stage { scroll-padding-top: 120px; }
+  .tbar-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  [data-pane]:not(.active), [data-route]:not(.active) { display: none; }
+  .ks { font-family: ui-monospace, monospace; font-size: 11px; border:1px solid currentColor; border-radius:3px; padding:1px 4px; opacity:.7 }
+</style>
+</head>
+<body class="bg-white dark:bg-slate-900">
+
+<!-- ===================== HARNESS TOOLBAR ===================== -->
+<div id="toolbar" class="fixed top-0 left-0 right-0 z-[100] bg-slate-900 text-slate-200 border-b border-slate-700">
+  <div class="px-4 py-2 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
+    <span class="tbar-mono text-[10px] uppercase tracking-[0.15em] text-slate-500 hidden sm:inline">Prototype</span>
+    <div class="flex items-center gap-1" id="optbtns"></div>
+    <div class="flex items-center gap-2 ml-auto">
+      <span class="tbar-mono text-[10px] uppercase tracking-[0.15em] text-slate-500 hidden md:inline">Palette</span>
+      <div class="flex items-center gap-1" id="palbtns"></div>
+    </div>
+    <div class="flex items-center gap-1 rounded border border-slate-700 overflow-hidden">
+      <button data-theme="light" class="themebtn px-2.5 py-1">Light</button>
+      <button data-theme="dark" class="themebtn px-2.5 py-1">Dark</button>
+    </div>
+  </div>
+  <div id="optname" class="px-4 pb-2 text-[11px] text-slate-400 leading-snug"></div>
+</div>
+
+<div id="stage" class="pt-[88px]"></div>
+
+<script>
+/* ============================================================
+   PALETTES — primary + gradient partner, real Tailwind values
+   ============================================================ */
+const PALETTES = {
+  teal:     { label:'Teal',     b:['#f0fdfa','#ccfbf1','#5eead4','#2dd4bf','#14b8a6','#0d9488','#0f766e','#115e59','#134e4a','#042f2e'],
+                                 a:['#ecfeff','#cffafe','#67e8f9','#22d3ee','#06b6d4','#0891b2','#0e7490','#155e75','#164e63','#083344'] },
+  graphite: { label:'Graphite', b:['#f8fafc','#f1f5f9','#cbd5e1','#94a3b8','#64748b','#475569','#334155','#1e293b','#0f172a','#020617'],
+                                 a:['#eff6ff','#dbeafe','#93c5fd','#60a5fa','#3b82f6','#2563eb','#1d4ed8','#1e40af','#1e3a8a','#172554'] },
+  indigo:   { label:'Indigo',   b:['#eef2ff','#e0e7ff','#a5b4fc','#818cf8','#6366f1','#4f46e5','#4338ca','#3730a3','#312e81','#1e1b4b'],
+                                 a:['#f0f9ff','#e0f2fe','#7dd3fc','#38bdf8','#0ea5e9','#0284c7','#0369a1','#075985','#0c4a6e','#082f49'] },
+  amber:    { label:'Amber Graphite', b:['#fafaf9','#f5f5f4','#d6d3d1','#a8a29e','#78716c','#57534e','#44403c','#292524','#1c1917','#0c0a09'],
+                                 a:['#fffbeb','#fef3c7','#fcd34d','#fbbf24','#f59e0b','#d97706','#b45309','#92400e','#78350f','#451a03'] },
+  crimson:  { label:'Crimson',  b:['#fff1f2','#ffe4e6','#fda4af','#fb7185','#f43f5e','#e11d48','#be123c','#9f1239','#881337','#4c0519'],
+                                 a:['#fef2f2','#fee2e2','#fca5a5','#f87171','#ef4444','#dc2626','#b91c1c','#991b1b','#7f1d1d','#450a0a'] },
+  moss:     { label:'Moss',     b:['#f0fdf4','#dcfce7','#86efac','#4ade80','#22c55e','#16a34a','#15803d','#166534','#14532d','#052e16'],
+                                 a:['#f7fee7','#ecfccb','#bef264','#a3e635','#84cc16','#65a30d','#4d7c0f','#3f6212','#365314','#1a2e05'] },
+  plum:     { label:'Plum',     b:['#faf5ff','#f3e8ff','#d8b4fe','#c084fc','#a855f7','#9333ea','#7e22ce','#6b21a8','#581c87','#3b0764'],
+                                 a:['#fdf4ff','#fae8ff','#f0abfc','#e879f9','#d946ef','#c026d3','#a21caf','#86198f','#701a75','#4a044e'] }
+};
+const STEPS = [50,100,300,400,500,600,700,800,900,950];
+function applyPalette(key){
+  const p = PALETTES[key], r = document.documentElement.style;
+  STEPS.forEach((s,i)=>{ r.setProperty('--b'+s, p.b[i]); r.setProperty('--a'+s, p.a[i]); });
+}
+
+/* ============================================================
+   CONTENT — lifted verbatim from the site's components
+   ============================================================ */
+const PROFILE = {
+  name: 'Mohd Shoaib Rayeen',
+  kicker: 'Technical Lead I · 6+ Years',
+  headA: 'Backend systems,',
+  headB: 'Gen AI in production.',
+  bio: '6+ years architecting scalable backend systems, AI-powered pipelines, and LLM-integrated workflows across legal-tech and fintech. Delivering production-grade Gen AI, RAG, and MCP solutions.',
+  domains: 'Legal-tech · Fintech · Real Estate',
+  stack: ['Java','Spring Boot','PostgreSQL','MongoDB','Apache Pulsar','Redis','GoLang','MCP','Gen AI']
+};
+const SKILL_BAND = [
+  { k:'Backend',          s:['Java 17 \u00b7 Spring Boot','GoLang','Microservices','RESTful API design'] },
+  { k:'Gen AI',           s:['RAG pipelines','MCP servers','Prompt engineering'] },
+  { k:'Data & streaming', s:['PostgreSQL \u00b7 MongoDB','Apache Pulsar \u00b7 Kafka','Redis \u00b7 Elasticsearch','Qdrant \u00b7 Weaviate'] },
+  { k:'Platform',         s:['AWS \u00b7 Azure','Docker \u00b7 Jenkins','GitHub Actions','ELK \u00b7 Grafana'] }
+];
+const EXPERIENCES = [
+  { company:'Sirion', range:'Aug 2021 – Present',
+    positions:[
+      {title:'Technical Lead I', duration:'Apr 2026 - Present', promotion:'Promoted from Senior Software Engineer 1'},
+      {title:'Senior Software Engineer 1', duration:'Apr 2024 - Mar 2026', promotion:'Promoted from Software Engineer 1'},
+      {title:'Software Engineer 1', duration:'Jan 2023 - Mar 2024', promotion:'Redesignated from Software Engineer'},
+      {title:'Software Engineer', duration:'Aug 2021 - Dec 2022'}
+    ],
+    achievements:[
+      { title:'Document Extraction & Gen AI Integration', items:[
+        'Architected Gen AI SKU and client-provided LLM integrations (OpenAI, Claude) into enterprise AI extraction pipeline, automating 10,000+ legal documents/month and slashing manual review effort by 60%',
+        'Deployed MCP server covering 15+ AI extraction and document management operations, trimming new-client tooling onboarding time by 50%',
+        'Spearheaded auto-extraction pipeline with RAG-based retrieval across 3rd-party and in-house LLM providers, hitting 90%+ accuracy across 50+ clause types',
+        'Standardized prompt engineering across 30+ LLM templates in a centralized prompt and LLM repository, lowering hallucination rates by 25%' ] },
+      { title:'Product Enhancements & Feature Development', items:[
+        'Designed 4-tier async API processing (Priority, Dedicated, Small, Large queues), cutting average response latency by 40% and boosting overall system throughput by 35%',
+        'Engineered 20+ RESTful microservices in Java 17 and Spring Boot; implemented Apache Pulsar event streaming and Redis caching, sustaining 5M+ events/day with 45% lower DB load' ] },
+      { title:'Communication & Interaction Enhancements', items:[
+        'Launched Talk-to-Document — LLM-powered contextual Q&A with semantic reference linking — shrinking average review cycles by 45% for enterprise users' ] },
+      { title:'Monitoring, Alerts & Performance', items:[
+        'Established ELK Stack observability and structured dynamic logging across 10+ distributed services, decreasing MTTR for production incidents by 35%' ] }
+    ] },
+  { company:'Airtel Africa', range:'Aug 2020 – Aug 2021', position:'Software Engineer', duration:'Aug 2020 - Aug 2021',
+    achievements:[
+      'Delivered 25+ transactional and non-transactional payment REST APIs across 13 countries, processing millions of cross-border settlement transactions monthly',
+      'Championed Canza — real-time exchange rate management platform (Angular 9, Node.js) — directly driving a 1.5x post-deployment revenue increase across pan-African markets',
+      'Shipped 8 ESB and Canza production features on schedule, strengthening payment transaction reliability and unlocking new regional revenue streams' ] },
+  { company:'PropTiger.com', range:'Jan 2020 – Jul 2020', position:'Software Engineer Intern', duration:'Jan 2020 - Jul 2020',
+    achievements:[
+      'Overhauled FAQ service architecture and launched 10+ SEO-optimized Python REST APIs, lifting organic property search traffic by 20%+',
+      'Accelerated backend search relevance and page-ranking algorithms, dropping average query response time by 25% and improving session engagement metrics' ] }
+];
+const PROJECTS = [
+  {title:'AI Bridge', tech:'Quarkus, Java 17, Angular, PostgreSQL', domain:'LLM Infra', flagship:true, description:'Built an LLM gateway that fronts OpenAI, Claude, Bedrock, WatsonX and Cerebras behind one OpenAI-compatible API, with multi-tenant routing, rate pacing, failover and an admin console.', github:'https://github.com/shoaibrayeen/ai-bridge'},
+  {title:'Intent Classifier', tech:'FastAPI, ChromaDB, FastEmbed, BM25', domain:'RAG', flagship:true, description:'Designed a domain-aware intent engine that fuses dense and sparse retrieval via Reciprocal Rank Fusion, returns a calibrated confidence, and answers UNKNOWN instead of guessing — new intents need example phrasings, not retraining.', github:'https://github.com/shoaibrayeen/intent-classifier'},
+  {title:'RAG Generator', tech:'FastAPI, ChromaDB, Hybrid Retrieval, OCR', domain:'RAG', flagship:true, description:'Created a document Q&A service where any corpus can be uploaded at runtime and answered with [n] citations down to the exact file, page and passage, across PDF, DOCX, RTF and HTML with OCR fallback.', github:'https://github.com/shoaibrayeen/rag-generator'},
+  {title:'Memdex', tech:'Python, ChromaDB, Typer CLI', domain:'Tooling', flagship:true, description:'Shipped a local-first memory optimizer for AI coding assistants that condenses sprawling project memory into a small searchable index, so assistants retrieve only the notes a task needs instead of loading everything.', github:'https://github.com/shoaibrayeen/Memdex'},
+  {title:'Talk-to-Document', tech:'Spring Boot, Vector Search, LLM', domain:'Gen AI', description:'Pioneered an LLM-powered semantic Q&A engine handling 10,000+ user queries/month with sub-second response times for contract review at Sirion.'},
+  {title:'Gen AI Extraction Pipeline', tech:'OpenAI, Claude, RAG, Spring Boot', domain:'Gen AI', description:'Automated full document ingestion lifecycle (parse → extract → validate) via OpenAI and Claude with RAG fallback, achieving 90%+ accuracy across diverse legal document formats at Sirion.'},
+  {title:'MCP Server Integration', tech:'Model Context Protocol, Spring Boot', domain:'Gen AI', description:'Streamlined AI tooling access by exposing 15+ standardized operations via Model Context Protocol, enabling plug-and-play LLM integration for enterprise clients at Sirion.'},
+  {title:'Bulk Processor', tech:'Java 17, Spring Boot, PostgreSQL, Apache Pulsar', domain:'Backend', description:'Scaled an async contract processing engine to 5M+ daily events with zero data loss under sustained peak load at Sirion.'},
+  {title:'Canza', tech:'Angular 9, Node.js, REST APIs', domain:'Fintech', description:'Grew a real-time financial exchange platform into a production-grade tool across 13 African countries, contributing to 1.5x revenue uplift at Airtel Africa.'},
+  {title:'ESB Payment Gateway', tech:'Spring Boot, Event-Driven Architecture', domain:'Fintech', description:'Facilitated cross-border settlement for millions of users via an event-driven payment API gateway with sub-100ms transaction routing across pan-African markets at Airtel Africa.'},
+  {title:'RAG & AI API Integration', tech:'Qdrant, Weaviate, Vector Search', domain:'RAG', description:'Integrated Qdrant and Weaviate vector databases into knowledge retrieval APIs, accelerating semantic search speed by 40% over keyword-based baseline systems.'},
+  {title:'Housing FAQ Service', tech:'Ruby on Rails, PostgreSQL, Sidekiq, Redis', domain:'Backend', description:'Revamped an SEO-optimized FAQ microservice for property listings, enhancing search engine discoverability and lifting organic traffic by 20%+.'},
+  {title:'URL Shortener', tech:'Spring Boot, Java, MySQL', domain:'Backend', description:'Implemented a long URL shortening service with persistent storage and fast redirect lookups.', github:'https://github.com/shoaibrayeen/Url-Shortener'},
+  {title:'AI Chatbot', tech:'Flask, Python, AIML, JavaScript', domain:'Gen AI', description:'Developed an AI-powered chatbot supporting sports, dictionary, and general knowledge queries.', github:'https://github.com/shoaibrayeen/Chatbot'},
+  {title:'Accident Prevention System', tech:'OpenCV, Python', domain:'Tooling', description:'Implemented a drowsiness detection system for driver safety alerts using computer vision.', github:'https://github.com/shoaibrayeen/Accident-Prevention'},
+  {title:'Programmers Community', tech:'C++, Java, Python, Ruby, C', domain:'Open Source', description:'Maintain an open-source problem-solving library spanning five languages that has grown to 246 stars and 355 forks, with contributions reviewed from developers worldwide.', github:'https://github.com/shoaibrayeen/Programmers-Community'},
+  {title:'Data Structures & Algorithms', tech:'C++, Dynamic Programming, Greedy, Backtracking', domain:'Open Source', description:'Curated a reference collection of data structure and algorithm solutions organised by technique, used by 30+ forks as a study resource.', github:'https://github.com/shoaibrayeen/Data-Structures-and-Algorithms'}
+];
+const SKILLS = [
+  {title:'Programming Languages', skills:['Java','Go (Golang)','Python','Ruby','JavaScript','TypeScript']},
+  {title:'Frameworks', skills:['Spring Boot','Golang','Ruby on Rails','Django','Flask','FastAPI']},
+  {title:'AI & Machine Learning', skills:['Generative AI','Retrieval-Augmented Generation (RAG)','LLM Inference Integration','MCP Server Development','AI Extraction Pipelines','Prompt Engineering','Prompt Repository','LLM Repository','LLM Management']},
+  {title:'LLM Inference APIs', skills:['OpenAI','Claude (Anthropic)','Llama (Meta)','Gemini (Google)','Mistral AI','Cerebras','WatsonX.AI']},
+  {title:'Coding Assistance', skills:['Claude','Cursor','Codex']},
+  {title:'Vector Databases', skills:['Qdrant','Weaviate']},
+  {title:'Databases', skills:['PostgreSQL','MySQL','MongoDB','DynamoDB','ElasticSearch','Redis']},
+  {title:'Messaging & Caching', skills:['Apache Pulsar','Apache Kafka','Redis','Sidekiq','Aerospike','Amazon S3']},
+  {title:'Cloud Platforms', skills:['AWS','Microsoft Azure','Oracle Cloud']},
+  {title:'DevOps & CI/CD', skills:['CI/CD','Docker','Jenkins','GitHub Actions','SonarQube','Bitbucket','Keycloak']},
+  {title:'Monitoring & Observability', skills:['ELK Stack','Kibana','Grafana','New Relic','Performance Monitoring']},
+  {title:'Testing', skills:['JUnit','Mockito','Rest Assured','Karate','RSpec','Go Testing']}
+];
+const COMPETENCIES = ['Java','Spring Boot','GoLang','MongoDB','LLM','Prompts','Scalable Systems','Distributed Systems','Microservices Architecture','RESTful API Design','Async Processing','Event-Driven Architecture','System Design','Agile & Scrum'];
+const EDUCATION = [
+  {institution:'University of Delhi - Dept. of Computer Science', degree:'MCA (Master of Computer Applications)', duration:'Jul 2017 - Jun 2020'},
+  {institution:'Hansraj College, University of Delhi', degree:'B.Sc. (Hons.) Computer Science', duration:'Jul 2014 - Jun 2017'}
+];
+const AWARDS = [{title:'Academic Excellence Award', description:'Awarded by Akhilesh Yadav (Former CM of UP) for Academic Excellence'}];
+const CERTS  = [{title:'Advanced Prompt Engineering Techniques', organization:'LinkedIn Learning', year:'2024'}];
+const ROLES  = [
+  {title:'Alexa Student Influencer', organization:'Amazon Alexa, Amazon'},
+  {title:'Chegg Subject Expert', organization:'Chegg'},
+  {title:'Head Organizer', organization:'Equinox, Hansraj College'},
+  {title:'Senior Coordinator', organization:'Society of General Awareness, Hansraj College'},
+  {title:'Senior Coordinator', organization:'Haritima, Hansraj College'}
+];
+const HOBBIES = [
+  {title:'Sports Enthusiast', description:'Passionate about Cricket, Carrom, and Badminton - love the strategy and teamwork'},
+  {title:'K-Drama & K-Pop Lover', description:'Avid viewer of Korean dramas and K-pop music enthusiast, fascinated by Korean culture'},
+  {title:'Music Aficionado', description:'Enjoys timeless classics and diverse music genres that span generations and cultures'},
+  {title:'Photography & Travel', description:'Capturing moments through photography while exploring new destinations and cultures'},
+  {title:'Cafe Hopping', description:'Exploring unique cafes and coffee cultures, discovering new flavors and ambiances'},
+  {title:'Cinema Enthusiast', description:'Passionate about films from different genres and cultures, appreciating storytelling and cinematography', link:'https://shoaibrayeen.github.io/cinema-hub/'}
+];
+const CASES = [
+  { n:'01', org:'Sirion', title:'Gen AI extraction at 10,000 documents a month',
+    problem:'Enterprise legal review meant people reading every contract by hand — the bottleneck scaled with headcount, not software.',
+    build:'Architected Gen AI SKU and client-provided LLM integrations (OpenAI, Claude) into the extraction pipeline, with RAG-based retrieval across third-party and in-house providers, and standardized prompt engineering across 30+ templates in a centralized prompt and LLM repository.',
+    results:[['60%','less manual review effort'],['90%+','accuracy across 50+ clause types'],['25%','lower hallucination rate']],
+    stack:['OpenAI','Claude','RAG','Spring Boot','Java 17'] },
+  { n:'02', org:'Sirion', title:'Talk-to-Document — contextual Q&A over contracts',
+    problem:'Reviewers knew the answer was somewhere in a 90-page agreement, but had no way to ask it a question.',
+    build:'Launched an LLM-powered contextual Q&A engine with semantic reference linking, so every answer points back to the passage it came from. Handles 10,000+ queries a month at sub-second response times.',
+    results:[['45%','shorter review cycles'],['10k+','queries / month'],['<1s','response time']],
+    stack:['Spring Boot','Vector Search','LLM'] },
+  { n:'03', org:'Sirion', title:'An async pipeline that holds 5M events a day',
+    problem:'Bulk contract processing competed with interactive traffic, so a large upload degraded the product for everyone.',
+    build:'Designed 4-tier async API processing — Priority, Dedicated, Small and Large queues — and engineered 20+ RESTful microservices with Apache Pulsar event streaming and Redis caching. Added ELK observability with structured dynamic logging across 10+ services.',
+    results:[['5M+','events / day, zero data loss'],['40%','lower response latency'],['35%','lower MTTR']],
+    stack:['Java 17','Spring Boot','Apache Pulsar','Redis','PostgreSQL','ELK'] },
+  { n:'04', org:'Airtel Africa', title:'Canza — real-time FX across 13 countries',
+    problem:'Cross-border settlement rates were managed manually, which capped how fast new regional markets could be opened.',
+    build:'Championed Canza, a real-time exchange rate management platform, and delivered 25+ transactional and non-transactional payment REST APIs behind an event-driven ESB gateway with sub-100ms routing.',
+    results:[['1.5×','revenue after deployment'],['13','countries served'],['<100ms','transaction routing']],
+    stack:['Angular 9','Node.js','Spring Boot','Event-Driven'] }
+];
+
+/* ============================================================
+   SHARED PIECES
+   ============================================================ */
+const esc = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const GH = '<svg class="inline-block" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2 0-.4-.5-1.6.2-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.6.2 2.8.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3Z"/></svg>';
+
+function rail(eyebrow, title, lead, extra){
+  return `<div class="lg:sticky lg:top-[120px] text-center lg:text-left">
+    <p class="text-sm font-bold uppercase tracking-[0.2em] text-brand-700 dark:text-brand-300 mb-4">${eyebrow}</p>
+    <h2 class="text-3xl md:text-4xl font-bold mb-4 bg-gradient-to-r from-brand-600 to-accent-600 dark:from-brand-400 dark:to-accent-400 bg-clip-text text-transparent">${title}</h2>
+    <div class="h-1 w-12 rounded-full bg-gradient-to-r from-brand-600 to-accent-600 dark:from-brand-400 dark:to-accent-400 mb-6 mx-auto lg:mx-0"></div>
+    ${lead ? `<p class="text-base md:text-lg text-gray-600 dark:text-gray-400 leading-relaxed max-w-xl mx-auto lg:mx-0">${lead}</p>` : ''}
+    ${extra || ''}
+  </div>`;
+}
+function split(id, bg, railHTML, bodyHTML){
+  return `<section id="${id}" class="py-20 ${bg}"><div class="container mx-auto px-6">
+    <div class="grid grid-cols-1 lg:grid-cols-[0.35fr_0.65fr] gap-12 lg:gap-16 items-start">${railHTML}<div>${bodyHTML}</div></div>
+  </div></section>`;
+}
+const BG_A = 'bg-white dark:bg-slate-900';
+const BG_B = 'bg-gradient-to-br from-gray-50 to-brand-50 dark:from-slate-950 dark:to-brand-950/50';
+
+function siteHeader(navItems, activeId, opts){
+  opts = opts || {};
+  return `<header class="sticky top-[88px] z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md shadow-sm">
+    <div class="container mx-auto px-6 py-4 flex items-center justify-between gap-4">
+      <span class="text-xl font-bold bg-gradient-to-r from-brand-600 to-accent-600 dark:from-brand-400 dark:to-accent-400 bg-clip-text text-transparent whitespace-nowrap">${PROFILE.name}</span>
+      <nav class="hidden md:flex gap-6 flex-wrap justify-end">
+        ${navItems.map(n=>`<a href="#${n.id}" data-navlink="${n.id}" class="text-sm font-medium capitalize transition-colors ${n.id===activeId?'text-brand-600 dark:text-brand-400':'text-gray-600 dark:text-gray-400'} hover:text-brand-600 dark:hover:text-brand-400">${n.label}</a>`).join('')}
+      </nav>
+      ${opts.cmdk ? `<button id="cmdk-open" class="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400 border border-gray-300 dark:border-slate-600 rounded-lg px-3 py-1.5 hover:border-brand-500 dark:hover:border-brand-400 transition-colors"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>Search<span class="ks ml-1">⌘K</span></button>` : ''}
+    </div>
+    ${opts.progress ? `<div class="h-[3px] bg-gray-100 dark:bg-slate-800"><div id="progbar" class="h-full w-0 bg-gradient-to-r from-brand-600 to-accent-600"></div></div>` : ''}
+  </header>`;
+}
+
+function hero(compact){
+  return `<section id="home" class="relative overflow-hidden ${compact?'py-14':'py-20'} bg-gradient-to-br from-brand-50 via-white to-accent-50 dark:from-slate-950 dark:via-slate-900 dark:to-brand-950">
+    <div class="container mx-auto px-6 relative z-10">
+      <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-[1.2fr_0.8fr] gap-12 lg:gap-16 items-center">
+        <div class="text-center lg:text-left space-y-5">
+          <p class="text-sm font-bold uppercase tracking-[0.2em] text-brand-700 dark:text-brand-300">${PROFILE.kicker}</p>
+          <h1 class="${compact?'text-4xl md:text-5xl':'text-5xl md:text-6xl lg:text-7xl'} font-extrabold leading-tight text-gray-900 dark:text-gray-100">${PROFILE.headA}
+            <span class="bg-gradient-to-r from-brand-600 via-accent-600 to-brand-700 dark:from-brand-400 dark:via-accent-400 dark:to-brand-300 bg-clip-text text-transparent">${PROFILE.headB}</span></h1>
+          <h2 class="text-2xl md:text-3xl font-bold bg-gradient-to-r from-brand-600 to-accent-600 dark:from-brand-400 dark:to-accent-400 bg-clip-text text-transparent">${PROFILE.name}</h2>
+          <p class="text-lg text-gray-600 dark:text-gray-400 leading-relaxed max-w-xl mx-auto lg:mx-0">${PROFILE.bio}</p>
+          <div class="flex flex-wrap gap-3 justify-center lg:justify-start pt-1">
+            <button class="bg-gradient-to-r from-brand-600 to-accent-600 text-white px-7 py-3.5 rounded-full font-semibold shadow-lg hover:scale-105 transition-transform">View My Work</button>
+            <button class="border-2 border-brand-600 text-brand-700 dark:border-brand-400 dark:text-brand-300 px-7 py-3.5 rounded-full font-semibold bg-brand-50 dark:bg-brand-950 hover:bg-brand-100 dark:hover:bg-brand-900 transition-colors">Get In Touch</button>
+            <button class="bg-gradient-to-r from-brand-600 to-accent-600 text-white px-7 py-3.5 rounded-full font-semibold shadow-lg hover:scale-105 transition-transform inline-flex items-center gap-2">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>Download CV</button>
+          </div>
+          <div class="flex flex-wrap gap-2.5 justify-center lg:justify-start pt-3">
+            ${PROFILE.stack.map(t=>`<span class="px-4 py-2 bg-gradient-to-r from-brand-50 to-accent-50 text-brand-700 dark:from-brand-950 dark:to-accent-950 dark:text-brand-300 rounded-full text-xs font-medium border border-brand-100 dark:border-brand-800">${t}</span>`).join('')}
+          </div>
+        </div>
+        <div class="relative mx-auto w-full max-w-sm">
+          <div class="relative rounded-3xl border border-brand-100 dark:border-brand-800 bg-gradient-to-br from-brand-50 via-white to-accent-50 dark:from-brand-950 dark:via-slate-900 dark:to-accent-950 px-8 py-10 flex flex-col items-center gap-5 shadow-xl">
+            <img src="/profile.png" alt="${PROFILE.name}" class="w-48 h-48 md:w-56 md:h-56 rounded-full object-cover shadow-2xl border-4 border-white dark:border-slate-800 ring-4 ring-brand-100 dark:ring-brand-900">
+            <p class="text-sm font-medium text-gray-500 dark:text-gray-400">${PROFILE.domains}</p>
+          </div>
+          <div class="absolute -top-4 -right-2 rounded-xl bg-white dark:bg-slate-800 border border-brand-100 dark:border-slate-700 shadow-lg px-4 py-2.5">
+            <p class="text-sm font-bold text-gray-900 dark:text-gray-100">6+ years</p><p class="text-xs text-gray-500 dark:text-gray-400">backend &amp; AI systems</p></div>
+          <div class="absolute -bottom-4 -left-2 rounded-xl bg-white dark:bg-slate-800 border border-brand-100 dark:border-slate-700 shadow-lg px-4 py-2.5">
+            <p class="text-sm font-bold text-gray-900 dark:text-gray-100">Gen AI · RAG · MCP</p><p class="text-xs text-gray-500 dark:text-gray-400">in production</p></div>
+        </div>
+      </div>
+    </div></section>`;
+}
+
+function skillBand(items){
+  items = items || SKILL_BAND;
+  return `<section class="bg-gradient-to-r from-brand-700 to-accent-700 dark:from-brand-900 dark:to-accent-950">
+    <div class="container mx-auto px-6 py-9">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-8">
+        ${items.map(g=>`<div>
+          <div class="text-[11px] font-bold uppercase tracking-[0.18em] text-white/55">${g.k}</div>
+          <ul class="mt-3 space-y-1.5">${g.s.map(x=>`<li class="text-sm md:text-[15px] font-semibold text-white leading-snug">${x}</li>`).join('')}</ul>
+        </div>`).join('')}
+      </div></div></section>`;
+}
+
+function aboutSection(){
+  return split('about', BG_A, rail('Who I Am','About Me','', `
+    <div class="grid grid-cols-2 gap-4 max-w-md mx-auto lg:mx-0 mt-8">
+      <div class="text-center p-4 bg-brand-50 dark:bg-brand-950 rounded-lg"><div class="text-3xl font-extrabold text-brand-600 dark:text-brand-400">6+</div><div class="text-sm text-gray-600 dark:text-gray-400">Years Experience</div></div>
+      <div class="text-center p-4 bg-accent-50 dark:bg-accent-950 rounded-lg"><div class="text-3xl font-extrabold text-accent-600 dark:text-accent-400">17</div><div class="text-sm text-gray-600 dark:text-gray-400">Projects</div></div>
+    </div>`), `
+    <div class="space-y-6">
+      <p class="text-lg text-gray-700 dark:text-gray-300 leading-relaxed">With deep expertise in system design, automation testing, and site reliability engineering, I have contributed to building high-performance, resilient, and AI-driven solutions that serve millions of users across multiple countries.</p>
+      <p class="text-lg text-gray-700 dark:text-gray-300 leading-relaxed">My passion lies in creating scalable systems, implementing cutting-edge AI-driven automation, and architecting distributed computing solutions. I'm also an active member of the Programmers Community, sharing knowledge and learning from peers in the evolving landscape of AI and software engineering.</p>
+      <div class="space-y-5 pt-2">
+        ${[['Backend Architecture','20+ RESTful microservices in Java 17 and Spring Boot, with Apache Pulsar event streaming and Redis caching sustaining 5M+ events a day.'],
+           ['AI Integrations','Gen AI, RAG and MCP in production across OpenAI, Claude, Llama, Gemini, Mistral, Cerebras and WatsonX.AI.'],
+           ['Distributed Systems','4-tier async processing and ELK observability across 10+ services — 40% lower latency, 35% lower MTTR.']]
+          .map(([h,p])=>`<div class="flex items-start gap-4 p-6 bg-gradient-to-r from-brand-50 to-accent-50 dark:from-brand-950 dark:to-accent-950 rounded-xl">
+            <div class="p-3 bg-brand-100 dark:bg-brand-900 rounded-lg shrink-0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-brand-600 dark:text-brand-400"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg></div>
+            <div><h3 class="text-xl font-semibold text-gray-800 dark:text-gray-100 mb-1.5">${h}</h3><p class="text-gray-600 dark:text-gray-400">${p}</p></div></div>`).join('')}
+      </div>
+    </div>`);
+}
+
+function expRail(){
+  return rail('Career','Experience','My professional journey building scalable systems and AI-driven solutions.', `
+    <div class="mt-10 space-y-8 text-left max-w-md mx-auto lg:mx-0">
+      ${EXPERIENCES.map((exp,i)=>`<div class="relative pl-6">
+        <div class="absolute left-0 top-1.5 w-3 h-3 bg-brand-600 dark:bg-brand-400 rounded-full border-2 border-white dark:border-slate-900"></div>
+        ${i!==EXPERIENCES.length-1?'<div class="absolute left-[5px] top-6 -bottom-8 w-px bg-brand-200 dark:bg-brand-800"></div>':''}
+        <h3 class="text-lg font-bold text-brand-600 dark:text-brand-400 mb-3">${exp.company}</h3>
+        ${exp.positions ? `<div class="space-y-4">${exp.positions.map(p=>`<div class="border-l-2 border-brand-200 dark:border-brand-800 pl-3">
+            <h4 class="text-sm font-semibold text-gray-800 dark:text-gray-100">${p.title}</h4>
+            <span class="text-xs font-medium text-gray-500 dark:text-gray-400">${p.duration}</span>
+            ${p.promotion?`<p class="text-xs text-accent-600 dark:text-accent-400 font-medium mt-1">${p.promotion}</p>`:''}</div>`).join('')}</div>`
+          : `<div class="border-l-2 border-brand-200 dark:border-brand-800 pl-3"><h4 class="text-sm font-semibold text-gray-800 dark:text-gray-100">${exp.position}</h4><span class="text-xs font-medium text-gray-500 dark:text-gray-400">${exp.duration}</span></div>`}
+      </div>`).join('')}
+    </div>`);
+}
+function expBodyAccordion(){
+  return `<div class="space-y-6">${EXPERIENCES.map((exp,ei)=>`
+    <div class="bg-white dark:bg-slate-800 rounded-xl shadow-lg p-7">
+      <p class="text-xs font-bold uppercase tracking-[0.15em] text-brand-600 dark:text-brand-400 mb-4">${exp.company} · Highlights</p>
+      ${exp.achievements.map((a,ai)=> typeof a === 'string'
+        ? `<div class="flex items-start gap-2 mb-2"><span class="text-brand-600 dark:text-brand-400 mt-1.5">•</span><span class="text-gray-700 dark:text-gray-300">${a}</span></div>`
+        : `<div class="border-b border-gray-100 dark:border-slate-700 last:border-0">
+             <button class="acc-trigger w-full flex items-center gap-3 text-left py-3" data-acc="${ei}-${ai}" aria-expanded="${ai===0}">
+               <span class="font-bold text-gray-800 dark:text-gray-100 flex-1">${a.title}</span>
+               <span class="text-xs text-gray-400 tabular-nums">${a.items.length}</span>
+               <svg class="acc-chev transition-transform ${ai===0?'rotate-180':''}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+             </button>
+             <div class="acc-panel ${ai===0?'':'hidden'} pb-4"><ul class="space-y-2 ml-1">
+               ${a.items.map(it=>`<li class="flex items-start gap-2"><span class="text-brand-600 dark:text-brand-400 mt-1.5">•</span><span class="text-gray-700 dark:text-gray-300">${it}</span></li>`).join('')}
+             </ul></div></div>`).join('')}
+    </div>`).join('')}</div>`;
+}
+
+function projectCard(p, big){
+  return `<div class="bg-white dark:bg-slate-800 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden group flex flex-col ${big?'border-l-4 border-brand-500':''}">
+    <div class="p-6 flex flex-col flex-1">
+      ${big?`<span class="text-[10px] font-bold uppercase tracking-[0.15em] text-brand-600 dark:text-brand-400 mb-2">Flagship</span>`:''}
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="${big?'text-2xl':'text-xl'} font-bold text-gray-800 dark:text-gray-100 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">${p.title}</h3>
+        <span class="w-3 h-3 bg-brand-500 rounded-full shrink-0"></span>
+      </div>
+      <div class="mb-3"><span class="text-xs font-medium text-brand-700 bg-brand-50 dark:text-brand-300 dark:bg-brand-900 px-3 py-1 rounded-full">${p.tech}</span></div>
+      <p class="text-gray-600 dark:text-gray-400 leading-relaxed text-sm flex-1">${p.description}</p>
+      ${p.github?`<div class="mt-4"><a href="${p.github}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-sm font-semibold text-brand-700 dark:text-brand-300 hover:text-accent-600">${GH} View on GitHub</a></div>`:''}
+    </div>
+    <div class="h-1 bg-gradient-to-r from-brand-500 to-accent-500 scale-x-0 group-hover:scale-x-100 transition-transform origin-left"></div>
+  </div>`;
+}
+const DOMAINS = ['All','Gen AI','RAG','Backend','Fintech','Open Source','Tooling','LLM Infra'];
+function projectsFiltered(){
+  const flagship = PROJECTS.filter(p=>p.flagship), rest = PROJECTS.filter(p=>!p.flagship);
+  return `<div class="grid md:grid-cols-2 gap-6 mb-10">${flagship.map(p=>projectCard(p,true)).join('')}</div>
+  <div class="flex flex-wrap gap-2 mb-5 pb-5 border-b border-gray-200 dark:border-slate-700">
+    ${DOMAINS.map((d,i)=>`<button class="filter-btn px-4 py-1.5 rounded-full text-xs font-semibold transition-colors ${i===0?'bg-brand-600 text-white':'bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-gray-300 hover:bg-brand-50 dark:hover:bg-brand-950'}" data-filter="${d}">${d}</button>`).join('')}
+    <span class="ml-auto text-xs text-gray-400 self-center tabular-nums" id="filter-count">${rest.length} more</span>
+  </div>
+  <div class="grid md:grid-cols-2 gap-5" id="project-index">
+    ${rest.map(p=>`<div data-domain="${p.domain}" data-gh="${p.github?'1':'0'}" class="proj-item bg-white dark:bg-slate-800 rounded-lg border border-gray-200 dark:border-slate-700 p-4">
+      <div class="flex items-start justify-between gap-3 mb-1.5">
+        <h4 class="font-bold text-gray-800 dark:text-gray-100">${p.title}</h4>
+        <span class="text-[10px] uppercase tracking-wider text-gray-400 shrink-0 mt-1">${p.domain}</span>
+      </div>
+      <p class="text-xs text-brand-700 dark:text-brand-300 mb-2">${p.tech}</p>
+      <p class="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">${p.description}</p>
+      ${p.github?`<a href="${p.github}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 mt-2.5 text-xs font-semibold text-brand-700 dark:text-brand-300">${GH} GitHub</a>`:''}
+    </div>`).join('')}
+  </div>`;
+}
+function projectsTable(){
+  return `<div class="bg-white dark:bg-slate-800 rounded-xl shadow-lg overflow-hidden">
+    <div class="flex items-center gap-2 px-5 py-3 border-b border-gray-200 dark:border-slate-700">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="text-gray-400"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="proj-search" placeholder="Filter 17 projects by name, stack or domain…" class="flex-1 bg-transparent text-sm outline-none text-gray-800 dark:text-gray-100 placeholder-gray-400">
+      <span class="ks text-gray-400">⌘K</span>
+    </div>
+    <div class="overflow-x-auto"><table class="w-full text-sm min-w-[560px]">
+      <thead><tr class="text-left text-[10px] uppercase tracking-[0.12em] text-gray-400 border-b border-gray-200 dark:border-slate-700">
+        <th class="px-5 py-2.5 font-semibold">Project</th><th class="px-3 py-2.5 font-semibold">Stack</th><th class="px-3 py-2.5 font-semibold">Domain</th><th class="px-5 py-2.5 font-semibold text-right">Code</th></tr></thead>
+      <tbody id="proj-rows">${PROJECTS.map(p=>`<tr data-search="${esc((p.title+' '+p.tech+' '+p.domain).toLowerCase())}" class="border-b border-gray-100 dark:border-slate-700/60 hover:bg-brand-50/60 dark:hover:bg-brand-950/40 transition-colors">
+        <td class="px-5 py-3"><span class="font-semibold text-gray-800 dark:text-gray-100">${p.title}</span>${p.flagship?'<span class="ml-2 text-[9px] uppercase tracking-wider text-brand-600 dark:text-brand-400 font-bold">flagship</span>':''}<div class="text-xs text-gray-500 dark:text-gray-400 mt-0.5 max-w-md">${p.description.slice(0,96)}…</div></td>
+        <td class="px-3 py-3 text-xs text-brand-700 dark:text-brand-300 align-top">${p.tech}</td>
+        <td class="px-3 py-3 text-xs text-gray-500 dark:text-gray-400 align-top whitespace-nowrap">${p.domain}</td>
+        <td class="px-5 py-3 text-right align-top">${p.github?`<a href="${p.github}" target="_blank" rel="noopener" class="text-brand-700 dark:text-brand-300 inline-block">${GH}</a>`:'<span class="text-gray-300 dark:text-slate-600 text-xs">—</span>'}</td>
+      </tr>`).join('')}</tbody>
+    </table></div>
+    <div class="px-5 py-2.5 text-xs text-gray-400 border-t border-gray-100 dark:border-slate-700 tabular-nums" id="proj-count">17 projects · 9 with public code</div>
+  </div>`;
+}
+function skillsMatrix(){
+  return `<div class="bg-white dark:bg-slate-800 rounded-xl shadow-lg divide-y divide-gray-100 dark:divide-slate-700">
+    ${SKILLS.map(c=>`<div class="grid grid-cols-1 sm:grid-cols-[180px_1fr] gap-3 px-6 py-4 items-start">
+      <h3 class="text-sm font-bold text-gray-800 dark:text-gray-100 pt-1">${c.title}</h3>
+      <div class="flex flex-wrap gap-1.5">${c.skills.map(s=>`<span class="px-2.5 py-1 bg-brand-100 text-brand-800 dark:bg-brand-900 dark:text-brand-200 rounded text-xs font-medium">${s}</span>`).join('')}</div>
+    </div>`).join('')}</div>`;
+}
+function skillsCards(){
+  return `<div class="grid md:grid-cols-2 gap-6">${SKILLS.map(c=>`
+    <div class="bg-gradient-to-br from-gray-50 to-white dark:from-slate-800 dark:to-slate-900 rounded-xl shadow-lg p-6">
+      <h3 class="text-xl font-bold text-gray-800 dark:text-gray-100 mb-4 flex items-center"><span class="w-3 h-3 rounded-full bg-brand-500 mr-3"></span>${c.title}</h3>
+      <div class="flex flex-wrap gap-2">${c.skills.map(s=>`<span class="px-3 py-1 bg-brand-100 text-brand-700 dark:bg-brand-900 dark:text-brand-300 rounded-full text-xs font-medium">${s}</span>`).join('')}</div>
+    </div>`).join('')}</div>`;
+}
+function competencyRail(){
+  return `<div class="mt-10 text-center lg:text-left"><h3 class="text-lg font-bold text-gray-800 dark:text-gray-100 mb-4">Core Competencies</h3>
+    <div class="flex flex-wrap justify-center lg:justify-start gap-2">${COMPETENCIES.map(c=>`<span class="px-3 py-1.5 bg-gradient-to-r from-brand-600 to-accent-600 text-white rounded-full text-xs font-medium">${c}</span>`).join('')}</div></div>`;
+}
+function educationBody(){
+  return `<div class="space-y-6">${EDUCATION.map(e=>`
+    <div class="bg-gradient-to-r from-brand-50 to-accent-50 dark:from-brand-950 dark:to-accent-950 rounded-xl p-6">
+      <h3 class="text-xl font-bold text-gray-800 dark:text-gray-100 mb-2">${e.degree}</h3>
+      <h4 class="text-lg text-brand-600 dark:text-brand-400 font-semibold mb-1">${e.institution}</h4>
+      <p class="text-sm text-gray-500 dark:text-gray-400 font-medium">${e.duration}</p></div>`).join('')}</div>`;
+}
+function achievementsBody(){
+  const col = (t,items) => `<div class="bg-white dark:bg-slate-800 rounded-xl shadow-lg p-6">
+    <h3 class="text-lg font-bold text-gray-800 dark:text-gray-100 mb-5">${t}</h3><div class="space-y-4">${items}</div></div>`;
+  return `<div class="grid md:grid-cols-2 gap-6">
+    ${col('Achievements', AWARDS.map(a=>`<div class="border-l-4 border-brand-500 pl-4"><h4 class="font-semibold text-gray-800 dark:text-gray-100">${a.title}</h4><p class="text-sm text-gray-600 dark:text-gray-400">${a.description}</p></div>`).join(''))}
+    ${col('Certifications', CERTS.map(c=>`<div class="border-l-4 border-accent-500 pl-4"><h4 class="font-semibold text-gray-800 dark:text-gray-100">${c.title}</h4><p class="text-sm text-accent-600 dark:text-accent-400 font-medium">${c.organization}, ${c.year}</p></div>`).join(''))}
+    ${col('Leadership', ROLES.map(r=>`<div class="border-l-4 border-brand-400 pl-4"><h4 class="font-semibold text-gray-800 dark:text-gray-100">${r.title}</h4><p class="text-sm text-brand-600 dark:text-brand-400 font-medium">${r.organization}</p></div>`).join(''))}
+  </div>`;
+}
+function hobbiesBody(){
+  return `<div class="grid md:grid-cols-2 gap-6">${HOBBIES.map(h=>`
+    <div class="bg-gradient-to-br from-brand-50 to-accent-50 dark:from-slate-800 dark:to-brand-950 dark:ring-1 dark:ring-white/10 rounded-xl p-6">
+      <h3 class="text-lg font-bold text-gray-800 dark:text-gray-100 mb-2">${h.title}</h3>
+      <p class="text-gray-600 dark:text-gray-300 text-sm leading-relaxed">${h.description}</p>
+      ${h.link?`<a href="${h.link}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 mt-4 px-4 py-2 bg-white text-brand-700 dark:bg-slate-900 dark:text-brand-300 rounded-full text-xs font-semibold border border-brand-200 dark:border-brand-700">Explore my Cinema Hub ↗</a>`:''}
+    </div>`).join('')}</div>`;
+}
+function contactRail(){
+  const ch = [['LinkedIn','@shoaibrayeen'],['Email','shoaibrayeen.me@gmail.com'],['GitHub','@shoaibrayeen']];
+  return rail('Say Hello','Get In Touch','Open to roles and collaborations in backend architecture, Gen AI and distributed systems.', `
+    <div class="mt-8 space-y-3 max-w-md mx-auto lg:mx-0">${ch.map(([a,b])=>`
+      <div class="flex items-center gap-4 p-4 bg-gradient-to-br from-brand-50 to-accent-50 dark:from-brand-950 dark:to-accent-950 rounded-xl">
+        <span class="w-11 h-11 shrink-0 bg-brand-100 dark:bg-brand-900 rounded-full"></span>
+        <span class="text-left min-w-0"><span class="block text-base font-bold text-gray-800 dark:text-gray-100">${a}</span><span class="block text-sm text-gray-600 dark:text-gray-400 break-all">${b}</span></span>
+      </div>`).join('')}</div>`);
+}
+function contactBody(){
+  return `<div class="bg-gradient-to-br from-gray-50 to-brand-50 dark:from-slate-800 dark:to-brand-950 rounded-xl p-8 shadow-sm">
+    <h3 class="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-4 text-center">Ready to Collaborate?</h3>
+    <p class="text-gray-600 dark:text-gray-400 text-center mb-8 max-w-2xl mx-auto leading-relaxed">I'm always open to exploring impactful opportunities, especially those centered around innovation, scalability, and AI-driven technologies. If you're working on something that aligns, I'd be glad to connect and discuss further.</p>
+    <div class="max-w-2xl mx-auto space-y-5">
+      <div class="grid md:grid-cols-2 gap-5">
+        <div><label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Your Name</label><input placeholder="John Doe" class="w-full px-4 py-3 rounded-lg border border-gray-200 bg-white dark:border-slate-600 dark:bg-slate-900 dark:text-gray-100 focus:ring-2 focus:ring-brand-500 outline-none"></div>
+        <div><label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Your Email</label><input placeholder="john@example.com" class="w-full px-4 py-3 rounded-lg border border-gray-200 bg-white dark:border-slate-600 dark:bg-slate-900 dark:text-gray-100 focus:ring-2 focus:ring-brand-500 outline-none"></div>
+      </div>
+      <div><label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Your Message</label><textarea rows="5" placeholder="Tell me about your project or idea..." class="w-full px-4 py-3 rounded-lg border border-gray-200 bg-white dark:border-slate-600 dark:bg-slate-900 dark:text-gray-100 focus:ring-2 focus:ring-brand-500 outline-none resize-none"></textarea></div>
+      <div class="text-center"><button class="bg-gradient-to-r from-brand-600 to-accent-600 text-white px-10 py-3.5 rounded-full font-semibold shadow-lg">Send Message</button></div>
+    </div></div>`;
+}
+function siteFooter(note){
+  return `<footer class="bg-gradient-to-br from-slate-950 via-slate-800 to-brand-950 text-white py-10">
+    <div class="container mx-auto px-6 text-center"><p class="text-slate-400 text-sm">© 2018 - Present, ${PROFILE.name}</p>
+    ${note?`<p class="text-slate-500 text-xs mt-2">${note}</p>`:''}</div></footer>`;
+}
+
+/* ============================================================
+   OPTION 1 — TUNED SCROLL
+   ============================================================ */
+function option1(){
+  const nav = [['home','Home'],['about','About'],['experience','Experience'],['projects','Projects'],['skills','Skills'],['education','Education'],['achievements','Awards'],['hobbies','Interests'],['contact','Contact']].map(([id,label])=>({id,label}));
+  return siteHeader(nav,'home',{progress:true})
+    + hero() + skillBand()
+    + aboutSection()
+    + split('experience', BG_B, expRail(), expBodyAccordion())
+    + split('projects', BG_A, rail('Selected Work','Featured Projects','Four flagship builds, then the full index — filter it by domain.', `
+        <div class="grid grid-cols-2 gap-4 max-w-md mx-auto lg:mx-0 mt-8">
+          <div class="text-center p-4 bg-brand-50 dark:bg-brand-950 rounded-lg"><div class="text-3xl font-extrabold text-brand-600 dark:text-brand-400">17</div><div class="text-sm text-gray-600 dark:text-gray-400">Featured Builds</div></div>
+          <div class="text-center p-4 bg-accent-50 dark:bg-accent-950 rounded-lg"><div class="text-3xl font-extrabold text-accent-600 dark:text-accent-400">9</div><div class="text-sm text-gray-600 dark:text-gray-400">On GitHub</div></div>
+        </div>`), projectsFiltered())
+    + split('skills', BG_B, rail('Toolbox','Technical Skills','Full-stack expertise, from backend architecture to AI integrations.', competencyRail()), skillsMatrix())
+    + split('education', BG_A, rail('Foundations','Education','Academic foundation that shaped my technical expertise and problem-solving approach.',''), educationBody())
+    + split('achievements', BG_B, rail('Recognition','Achievements & Leadership','Recognition, leadership roles, and contributions to the community.',''), achievementsBody())
+    + split('hobbies', BG_A, rail('Beyond Code','Hobbies & Interests','Beyond coding, I find joy in diverse activities that keep me balanced and inspired.',''), hobbiesBody())
+    + split('contact', BG_B, contactRail(), contactBody())
+    + siteFooter('Footer scrolls with the page — it is no longer pinned to the viewport.');
+}
+
+/* ============================================================
+   OPTION 2 — EVIDENCE FIRST
+   ============================================================ */
+function option2(){
+  const nav = [['home','Home'],['cases','Case Studies'],['oss','Open Source'],['appendix','Appendix'],['contact','Contact']].map(([id,label])=>({id,label}));
+  const caseBlock = c => `<article class="border-l-4 border-brand-500 bg-white dark:bg-slate-800 rounded-r-xl shadow-lg p-7 md:p-9">
+    <div class="flex items-baseline gap-3 flex-wrap mb-3">
+      <span class="text-xs font-bold tabular-nums text-white bg-brand-600 px-2 py-0.5 rounded">${c.n}</span>
+      <span class="text-xs font-bold uppercase tracking-[0.15em] text-brand-600 dark:text-brand-400">${c.org}</span>
+    </div>
+    <h3 class="text-2xl md:text-3xl font-bold text-gray-900 dark:text-gray-100 mb-6 leading-snug">${c.title}</h3>
+    <div class="grid md:grid-cols-2 gap-6 mb-7">
+      <div><p class="text-[10px] font-bold uppercase tracking-[0.15em] text-gray-400 mb-2">The problem</p><p class="text-gray-600 dark:text-gray-400 leading-relaxed">${c.problem}</p></div>
+      <div><p class="text-[10px] font-bold uppercase tracking-[0.15em] text-gray-400 mb-2">What I built</p><p class="text-gray-600 dark:text-gray-400 leading-relaxed">${c.build}</p></div>
+    </div>
+    <div class="grid grid-cols-3 gap-4 py-5 border-y border-gray-100 dark:border-slate-700 mb-5">
+      ${c.results.map(([v,l])=>`<div><div class="text-2xl md:text-3xl font-extrabold text-brand-600 dark:text-brand-400 tabular-nums leading-none">${v}</div><div class="text-xs text-gray-500 dark:text-gray-400 mt-1.5 leading-snug">${l}</div></div>`).join('')}
+    </div>
+    <div class="flex flex-wrap gap-2">${c.stack.map(s=>`<span class="px-3 py-1 bg-brand-50 text-brand-700 dark:bg-brand-900 dark:text-brand-300 rounded-full text-xs font-medium">${s}</span>`).join('')}</div>
+  </article>`;
+  const accordion = (title, count, body) => `<details class="group bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-gray-200 dark:border-slate-700 overflow-hidden">
+    <summary class="flex items-center gap-3 px-6 py-4 cursor-pointer list-none">
+      <span class="font-bold text-gray-800 dark:text-gray-100 flex-1">${title}</span>
+      <span class="text-xs text-gray-400 tabular-nums">${count}</span>
+      <svg class="group-open:rotate-180 transition-transform text-gray-400" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+    </summary><div class="px-6 pb-6 pt-1 border-t border-gray-100 dark:border-slate-700">${body}</div></details>`;
+  const oss = PROJECTS.filter(p=>p.flagship);
+  return siteHeader(nav,'home',{})
+    + hero(true) + skillBand()
+    + `<section id="cases" class="py-20 ${BG_A}"><div class="container mx-auto px-6">
+        <div class="max-w-3xl mb-12"><p class="text-sm font-bold uppercase tracking-[0.2em] text-brand-700 dark:text-brand-300 mb-4">Proof of work</p>
+        <h2 class="text-3xl md:text-4xl font-bold mb-4 bg-gradient-to-r from-brand-600 to-accent-600 dark:from-brand-400 dark:to-accent-400 bg-clip-text text-transparent">Four systems, and what they changed</h2>
+        <p class="text-lg text-gray-600 dark:text-gray-400">Each one is assembled from facts already on the site — the problem, the build, the measured result.</p></div>
+        <div class="space-y-8 max-w-5xl">${CASES.map(caseBlock).join('')}</div></div></section>`
+    + `<section id="oss" class="py-20 ${BG_B}"><div class="container mx-auto px-6">
+        <div class="max-w-3xl mb-10"><p class="text-sm font-bold uppercase tracking-[0.2em] text-brand-700 dark:text-brand-300 mb-4">Code you can read</p>
+        <h2 class="text-3xl md:text-4xl font-bold bg-gradient-to-r from-brand-600 to-accent-600 dark:from-brand-400 dark:to-accent-400 bg-clip-text text-transparent">Open source</h2></div>
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-5">${oss.map(p=>`
+          <div class="bg-white dark:bg-slate-800 rounded-xl shadow-lg p-5 flex flex-col">
+            <h3 class="text-lg font-bold text-gray-800 dark:text-gray-100 mb-2">${p.title}</h3>
+            <p class="text-xs text-brand-700 dark:text-brand-300 mb-3">${p.tech}</p>
+            <p class="text-sm text-gray-600 dark:text-gray-400 leading-relaxed flex-1">${p.description}</p>
+            <a href="${p.github}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 mt-4 text-sm font-semibold text-brand-700 dark:text-brand-300">${GH} GitHub</a></div>`).join('')}</div></div></section>`
+    + `<section id="appendix" class="py-20 ${BG_A}"><div class="container mx-auto px-6">
+        <div class="max-w-3xl mb-8"><p class="text-sm font-bold uppercase tracking-[0.2em] text-brand-700 dark:text-brand-300 mb-4">Everything else</p>
+        <h2 class="text-3xl md:text-4xl font-bold mb-3 bg-gradient-to-r from-brand-600 to-accent-600 dark:from-brand-400 dark:to-accent-400 bg-clip-text text-transparent">Appendix</h2>
+        <p class="text-gray-600 dark:text-gray-400">Nothing is deleted — the full detail is one click away.</p></div>
+        <div class="space-y-3 max-w-5xl">
+          ${accordion('Full career history', '3 companies · 6 roles', `<div class="grid md:grid-cols-3 gap-6 pt-4">${EXPERIENCES.map(e=>`<div><h4 class="font-bold text-brand-600 dark:text-brand-400 mb-2">${e.company}</h4><p class="text-xs text-gray-500 mb-3">${e.range}</p>${e.positions?e.positions.map(p=>`<div class="border-l-2 border-brand-200 dark:border-brand-800 pl-3 mb-3"><p class="text-sm font-semibold text-gray-800 dark:text-gray-100">${p.title}</p><p class="text-xs text-gray-500">${p.duration}</p>${p.promotion?`<p class="text-xs text-accent-600 dark:text-accent-400 mt-0.5">${p.promotion}</p>`:''}</div>`).join(''):`<div class="border-l-2 border-brand-200 dark:border-brand-800 pl-3"><p class="text-sm font-semibold text-gray-800 dark:text-gray-100">${e.position}</p><p class="text-xs text-gray-500">${e.duration}</p></div>`}</div>`).join('')}</div>`)}
+          ${accordion('All 17 projects', '9 with public code', `<div class="pt-4">${projectsTable()}</div>`)}
+          ${accordion('Technical skills', '12 categories · 66 tools', `<div class="pt-4">${skillsMatrix()}</div>`)}
+          ${accordion('Education', '2 degrees · University of Delhi', `<div class="pt-4">${educationBody()}</div>`)}
+          ${accordion('Achievements & leadership', '1 award · 1 cert · 5 roles', `<div class="pt-4">${achievementsBody()}</div>`)}
+          ${accordion('Beyond code', '6 interests', `<div class="pt-4">${hobbiesBody()}</div>`)}
+        </div></div></section>`
+    + split('contact', BG_B, contactRail(), contactBody())
+    + siteFooter('Four case studies carry the page; the appendix holds everything the old site showed at full volume.');
+}
+
+/* ============================================================
+   OPTION 3 — CONSOLE
+   ============================================================ */
+function option3(){
+  const nav = [['home','Home'],['about','About'],['experience','Experience'],['projects','Projects'],['skills','Skills'],['education','Education'],['achievements','Awards'],['hobbies','Interests'],['contact','Contact']].map(([id,label])=>({id,label}));
+  const cmdItems = []
+    .concat(PROJECTS.map(p=>({t:p.title, k:'project', s:p.tech})))
+    .concat(EXPERIENCES.map(e=>({t:e.company, k:'company', s:e.range})))
+    .concat(SKILLS.flatMap(c=>c.skills.slice(0,3).map(s=>({t:s, k:'skill', s:c.title}))))
+    .concat([{t:'Download CV',k:'action',s:'Mohd_Shoaib_Rayeen_Resume.pdf'},{t:'Copy email address',k:'action',s:'shoaibrayeen.me@gmail.com'},{t:'Open GitHub profile',k:'action',s:'github.com/shoaibrayeen'},{t:'Toggle dark mode',k:'action',s:'theme'},{t:'Jump to Experience',k:'section',s:'career history'},{t:'Jump to Contact',k:'section',s:'get in touch'}]);
+  const palette = `<div id="cmdk" class="fixed inset-0 z-[90] hidden items-start justify-center pt-[18vh] px-4 bg-slate-900/50 backdrop-blur-sm">
+    <div class="w-full max-w-xl bg-white dark:bg-slate-800 rounded-xl shadow-2xl border border-gray-200 dark:border-slate-700 overflow-hidden">
+      <div class="flex items-center gap-3 px-4 py-3 border-b border-gray-200 dark:border-slate-700">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="text-brand-600 dark:text-brand-400"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="cmdk-input" placeholder="Search projects, skills, companies, actions…" class="flex-1 bg-transparent outline-none text-gray-800 dark:text-gray-100 placeholder-gray-400">
+        <span class="ks text-gray-400">ESC</span>
+      </div>
+      <div id="cmdk-list" class="max-h-80 overflow-y-auto py-2">
+        ${cmdItems.map((it,i)=>`<div data-cmd="${esc((it.t+' '+it.s+' '+it.k).toLowerCase())}" class="cmd-row flex items-center gap-3 px-4 py-2 mx-2 rounded-lg ${i===0?'bg-brand-50 dark:bg-brand-900/50':''}">
+          <span class="w-1.5 h-1.5 rounded-full bg-brand-500 shrink-0"></span>
+          <span class="text-sm font-medium text-gray-800 dark:text-gray-100">${it.t}</span>
+          <span class="text-xs text-gray-400 truncate">${it.s}</span>
+          <span class="ml-auto text-[10px] uppercase tracking-wider text-gray-400 shrink-0">${it.k}</span></div>`).join('')}
+      </div>
+      <div class="px-4 py-2 border-t border-gray-100 dark:border-slate-700 text-[11px] text-gray-400 flex gap-4"><span><span class="ks">↑↓</span> navigate</span><span><span class="ks">↵</span> open</span><span id="cmdk-count" class="ml-auto tabular-nums">${cmdItems.length} items</span></div>
+    </div></div>`;
+  return siteHeader(nav,'home',{cmdk:true,progress:true}) + palette
+    + hero() + skillBand()
+    + `<section class="bg-slate-900 dark:bg-black border-y border-slate-800"><div class="container mx-auto px-6 py-4 flex items-center justify-center gap-3 flex-wrap text-center">
+        <span class="text-sm text-slate-400">Press</span><span class="ks text-slate-200 !text-sm !px-2 !py-1">⌘</span><span class="ks text-slate-200 !text-sm !px-2 !py-1">K</span>
+        <span class="text-sm text-slate-400">to search 17 projects, 66 tools, 6 roles and every action on this site.</span>
+        <button id="cmdk-open2" class="ml-2 text-sm font-semibold text-brand-400 underline underline-offset-4">Try it</button></div></section>`
+    + aboutSection()
+    + split('experience', BG_B, expRail(), expBodyAccordion())
+    + split('projects', BG_A, rail('Selected Work','Featured Projects','Seventeen builds as a table you can actually search, not a wall of cards.', `
+        <div class="grid grid-cols-2 gap-4 max-w-md mx-auto lg:mx-0 mt-8">
+          <div class="text-center p-4 bg-brand-50 dark:bg-brand-950 rounded-lg"><div class="text-3xl font-extrabold text-brand-600 dark:text-brand-400">17</div><div class="text-sm text-gray-600 dark:text-gray-400">Featured Builds</div></div>
+          <div class="text-center p-4 bg-accent-50 dark:bg-accent-950 rounded-lg"><div class="text-3xl font-extrabold text-accent-600 dark:text-accent-400">9</div><div class="text-sm text-gray-600 dark:text-gray-400">On GitHub</div></div>
+        </div>`), projectsTable())
+    + split('skills', BG_B, rail('Toolbox','Technical Skills','Full-stack expertise, from backend architecture to AI integrations.', competencyRail()), skillsMatrix())
+    + split('education', BG_A, rail('Foundations','Education','Academic foundation that shaped my technical expertise.',''), educationBody())
+    + split('achievements', BG_B, rail('Recognition','Achievements & Leadership','Recognition, leadership roles, and contributions to the community.',''), achievementsBody())
+    + split('hobbies', BG_A, rail('Beyond Code','Hobbies & Interests','Beyond coding, I find joy in diverse activities that keep me balanced.',''), hobbiesBody())
+    + split('contact', BG_B, contactRail(), contactBody())
+    + siteFooter('⌘K is additive — every section still works by scrolling, and phones get a search button.');
+}
+
+/* ============================================================
+   OPTION 4 — DOSSIER
+   ============================================================ */
+function option4(){
+  const panes = [
+    {id:'work', label:'Work', sub:'6 roles · 3 companies'},
+    {id:'projects', label:'Projects', sub:'17 builds'},
+    {id:'toolbox', label:'Toolbox', sub:'66 tools'},
+    {id:'background', label:'Background', sub:'Education · Awards · Interests'},
+    {id:'contact', label:'Contact', sub:'3 channels'}
+  ];
+  const paneHead = (eyebrow,title,lead) => `<p class="text-sm font-bold uppercase tracking-[0.2em] text-brand-700 dark:text-brand-300 mb-3">${eyebrow}</p>
+    <h2 class="text-3xl md:text-4xl font-bold mb-3 bg-gradient-to-r from-brand-600 to-accent-600 dark:from-brand-400 dark:to-accent-400 bg-clip-text text-transparent">${title}</h2>
+    <p class="text-gray-600 dark:text-gray-400 max-w-2xl mb-8">${lead}</p>`;
+  return siteHeader([{id:'home',label:'Home'},{id:'workspace',label:'Dossier'}],'home',{})
+    + hero(true)
+    + skillBand()
+    + `<section id="workspace" class="${BG_A} border-t border-gray-200 dark:border-slate-800"><div class="container mx-auto px-6 py-12">
+      <div class="grid grid-cols-1 lg:grid-cols-[250px_1fr] gap-10">
+        <aside class="lg:sticky lg:top-[150px] lg:self-start">
+          <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-gray-400 mb-3 px-3">Dossier</p>
+          <nav class="flex lg:flex-col gap-1.5 overflow-x-auto pb-2 lg:pb-0">
+            ${panes.map((p,i)=>`<button data-pane-btn="${p.id}" class="pane-btn text-left px-3.5 py-2.5 rounded-lg transition-colors shrink-0 ${i===0?'bg-gradient-to-r from-brand-600 to-accent-600 text-white shadow':'text-gray-600 dark:text-gray-300 hover:bg-brand-50 dark:hover:bg-slate-800'}">
+              <span class="block text-sm font-semibold whitespace-nowrap">${p.label}</span>
+              <span class="block text-[11px] ${i===0?'text-white/70':'text-gray-400'} whitespace-nowrap">${p.sub}</span></button>`).join('')}
+          </nav>
+          <div class="hidden lg:block mt-6 pt-5 border-t border-gray-200 dark:border-slate-700 px-3 space-y-3">
+            <div><div class="text-2xl font-extrabold text-brand-600 dark:text-brand-400">6+</div><div class="text-xs text-gray-500">years experience</div></div>
+            <div><div class="text-2xl font-extrabold text-accent-600 dark:text-accent-400">17</div><div class="text-xs text-gray-500">projects shipped</div></div>
+            <p class="text-[11px] text-gray-400 leading-relaxed pt-2">Each pane is its own URL — <span class="tbar-mono">#projects</span> links straight here.</p>
+          </div>
+        </aside>
+        <div class="min-w-0">
+          <div data-pane="work" class="active">${paneHead('Career','Experience','Four titles at Sirion, plus pan-African fintech and property search before it.')}
+            <div class="grid lg:grid-cols-[0.34fr_0.66fr] gap-8 items-start">
+              <div class="space-y-7">${EXPERIENCES.map((e,i)=>`<div class="relative pl-6">
+                <div class="absolute left-0 top-1.5 w-3 h-3 bg-brand-600 dark:bg-brand-400 rounded-full border-2 border-white dark:border-slate-900"></div>
+                ${i!==EXPERIENCES.length-1?'<div class="absolute left-[5px] top-6 -bottom-7 w-px bg-brand-200 dark:bg-brand-800"></div>':''}
+                <h3 class="text-base font-bold text-brand-600 dark:text-brand-400 mb-2.5">${e.company}</h3>
+                ${e.positions?e.positions.map(p=>`<div class="border-l-2 border-brand-200 dark:border-brand-800 pl-3 mb-3"><h4 class="text-sm font-semibold text-gray-800 dark:text-gray-100">${p.title}</h4><span class="text-xs text-gray-500">${p.duration}</span>${p.promotion?`<p class="text-xs text-accent-600 dark:text-accent-400 mt-0.5">${p.promotion}</p>`:''}</div>`).join(''):`<div class="border-l-2 border-brand-200 dark:border-brand-800 pl-3"><h4 class="text-sm font-semibold text-gray-800 dark:text-gray-100">${e.position}</h4><span class="text-xs text-gray-500">${e.duration}</span></div>`}
+              </div>`).join('')}</div>
+              <div>${expBodyAccordion()}</div></div></div>
+          <div data-pane="projects">${paneHead('Selected Work','Projects','Four flagship builds, then the full index filtered by domain.')}${projectsFiltered()}</div>
+          <div data-pane="toolbox">${paneHead('Toolbox','Technical Skills','Twelve categories, 66 tools — plus the competencies they add up to.')}
+            <div class="mb-8 flex flex-wrap gap-2">${COMPETENCIES.map(c=>`<span class="px-3 py-1.5 bg-gradient-to-r from-brand-600 to-accent-600 text-white rounded-full text-xs font-medium">${c}</span>`).join('')}</div>
+            ${skillsMatrix()}</div>
+          <div data-pane="background">${paneHead('Background','Education, recognition &amp; interests','The three sections that had no home in the nav, gathered into one pane.')}
+            <div class="space-y-10">
+              <div><h3 class="text-xl font-bold text-gray-800 dark:text-gray-100 mb-4">Education</h3>${educationBody()}</div>
+              <div><h3 class="text-xl font-bold text-gray-800 dark:text-gray-100 mb-4">Achievements &amp; Leadership</h3>${achievementsBody()}</div>
+              <div><h3 class="text-xl font-bold text-gray-800 dark:text-gray-100 mb-4">Beyond Code</h3>${hobbiesBody()}</div>
+            </div></div>
+          <div data-pane="contact">${paneHead('Say Hello','Get In Touch','Open to roles and collaborations in backend architecture, Gen AI and distributed systems.')}
+            <div class="grid lg:grid-cols-[0.34fr_0.66fr] gap-8 items-start">
+              <div class="space-y-3">${[['LinkedIn','@shoaibrayeen'],['Email','shoaibrayeen.me@gmail.com'],['GitHub','@shoaibrayeen']].map(([a,b])=>`
+                <div class="flex items-center gap-4 p-4 bg-gradient-to-br from-brand-50 to-accent-50 dark:from-brand-950 dark:to-accent-950 rounded-xl">
+                  <span class="w-11 h-11 shrink-0 bg-brand-100 dark:bg-brand-900 rounded-full"></span>
+                  <span class="min-w-0"><span class="block text-base font-bold text-gray-800 dark:text-gray-100">${a}</span><span class="block text-sm text-gray-600 dark:text-gray-400 break-all">${b}</span></span></div>`).join('')}</div>
+              <div>${contactBody()}</div></div></div>
+        </div>
+      </div></div></section>`
+    + siteFooter('Nine sections became five panes. Nothing scrolls past 1–2 screens.');
+}
+
+/* ============================================================
+   OPTION 5 — ROUTED
+   ============================================================ */
+function option5(){
+  const routes = [
+    {id:'/', label:'Home'},
+    {id:'/experience', label:'Experience'},
+    {id:'/projects', label:'Projects'},
+    {id:'/skills', label:'Skills'},
+    {id:'/about', label:'About'},
+    {id:'/contact', label:'Contact'}
+  ];
+  const pageHead = (eyebrow,title,lead) => `<div class="max-w-3xl mb-10">
+    <p class="text-sm font-bold uppercase tracking-[0.2em] text-brand-700 dark:text-brand-300 mb-3">${eyebrow}</p>
+    <h1 class="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-brand-600 to-accent-600 dark:from-brand-400 dark:to-accent-400 bg-clip-text text-transparent">${title}</h1>
+    <p class="text-lg text-gray-600 dark:text-gray-400">${lead}</p></div>`;
+  const urlbar = `<div class="sticky top-[88px] z-50 bg-slate-900 border-b border-slate-700">
+    <div class="container mx-auto px-6 py-2.5 flex items-center gap-3 overflow-x-auto">
+      <span class="tbar-mono text-[10px] uppercase tracking-[0.15em] text-slate-500 shrink-0 hidden sm:inline">URL</span>
+      <div class="flex gap-1.5">${routes.map((r,i)=>`<button data-route-btn="${r.id}" class="route-btn tbar-mono text-xs px-3 py-1.5 rounded whitespace-nowrap transition-colors ${i===0?'bg-brand-600 text-white':'text-slate-400 hover:text-slate-200 hover:bg-slate-800'}">shoaibrayeen.github.io<span class="opacity-70">${r.id==='/'?'/':r.id}</span></button>`).join('')}</div>
+    </div></div>`;
+  const header = `<header class="sticky top-[88px] z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md shadow-sm">
+    <div class="container mx-auto px-6 py-4 flex items-center justify-between gap-4">
+      <span class="text-xl font-bold bg-gradient-to-r from-brand-600 to-accent-600 dark:from-brand-400 dark:to-accent-400 bg-clip-text text-transparent whitespace-nowrap">${PROFILE.name}</span>
+      <nav class="hidden md:flex gap-6">${routes.map((r,i)=>`<button data-route-btn="${r.id}" class="route-btn text-sm font-medium transition-colors ${i===0?'text-brand-600 dark:text-brand-400':'text-gray-600 dark:text-gray-400'} hover:text-brand-600">${r.label}</button>`).join('')}</nav>
+    </div></header>`;
+  return header + urlbar
+    + `<div data-route="/" class="active">${hero(true)}${skillBand()}
+        <section class="py-16 ${BG_A}"><div class="container mx-auto px-6">
+          <div class="max-w-3xl mb-8"><p class="text-sm font-bold uppercase tracking-[0.2em] text-brand-700 dark:text-brand-300 mb-3">Start here</p>
+          <h2 class="text-3xl font-bold text-gray-900 dark:text-gray-100">Three things worth your time</h2></div>
+          <div class="grid md:grid-cols-3 gap-6 mb-12">${PROJECTS.filter(p=>p.flagship).slice(0,3).map(p=>projectCard(p,true)).join('')}</div>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            ${routes.slice(1).map(r=>`<button data-route-btn="${r.id}" class="route-btn text-left p-5 rounded-xl border border-gray-200 dark:border-slate-700 bg-gradient-to-br from-brand-50 to-accent-50 dark:from-slate-800 dark:to-brand-950 hover:shadow-lg transition-shadow">
+              <span class="block tbar-mono text-xs text-brand-700 dark:text-brand-300 mb-1.5">${r.id}</span>
+              <span class="block font-bold text-gray-800 dark:text-gray-100">${r.label} →</span></button>`).join('')}
+          </div></div></section></div>`
+    + `<div data-route="/experience"><section class="py-16 ${BG_A}"><div class="container mx-auto px-6">
+        ${pageHead('Career','Experience','Six roles across three companies — four of them promotions at Sirion.')}
+        <div class="grid lg:grid-cols-[0.35fr_0.65fr] gap-12 items-start">${expRail()}<div>${expBodyAccordion()}</div></div></div></section></div>`
+    + `<div data-route="/projects"><section class="py-16 ${BG_A}"><div class="container mx-auto px-6">
+        ${pageHead('Selected Work','Projects','Seventeen builds — four flagship, nine with public code. Send this URL on its own.')}
+        ${projectsFiltered()}</div></section></div>`
+    + `<div data-route="/skills"><section class="py-16 ${BG_A}"><div class="container mx-auto px-6">
+        ${pageHead('Toolbox','Skills','Twelve categories and 66 tools, from backend architecture to AI integrations.')}
+        <div class="mb-8 flex flex-wrap gap-2">${COMPETENCIES.map(c=>`<span class="px-3 py-1.5 bg-gradient-to-r from-brand-600 to-accent-600 text-white rounded-full text-xs font-medium">${c}</span>`).join('')}</div>
+        ${skillsMatrix()}</div></section></div>`
+    + `<div data-route="/about"><section class="py-16 ${BG_A}"><div class="container mx-auto px-6">
+        ${pageHead('Who I Am','About','The background, the degrees, the recognition — and what I do when I am not writing services.')}
+        <div class="space-y-6 max-w-3xl mb-12">
+          <p class="text-lg text-gray-700 dark:text-gray-300 leading-relaxed">With deep expertise in system design, automation testing, and site reliability engineering, I have contributed to building high-performance, resilient, and AI-driven solutions that serve millions of users across multiple countries.</p>
+          <p class="text-lg text-gray-700 dark:text-gray-300 leading-relaxed">My passion lies in creating scalable systems, implementing cutting-edge AI-driven automation, and architecting distributed computing solutions. I'm also an active member of the Programmers Community.</p></div>
+        <div class="space-y-10">
+          <div><h2 class="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-4">Education</h2>${educationBody()}</div>
+          <div><h2 class="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-4">Achievements &amp; Leadership</h2>${achievementsBody()}</div>
+          <div><h2 class="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-4">Beyond Code</h2>${hobbiesBody()}</div>
+        </div></div></section></div>`
+    + `<div data-route="/contact"><section class="py-16 ${BG_A}"><div class="container mx-auto px-6">
+        ${pageHead('Say Hello','Contact','Open to roles and collaborations in backend architecture, Gen AI and distributed systems.')}
+        <div class="grid lg:grid-cols-[0.35fr_0.65fr] gap-12 items-start">
+          <div class="space-y-3">${[['LinkedIn','@shoaibrayeen'],['Email','shoaibrayeen.me@gmail.com'],['GitHub','@shoaibrayeen']].map(([a,b])=>`
+            <div class="flex items-center gap-4 p-4 bg-gradient-to-br from-brand-50 to-accent-50 dark:from-brand-950 dark:to-accent-950 rounded-xl">
+              <span class="w-11 h-11 shrink-0 bg-brand-100 dark:bg-brand-900 rounded-full"></span>
+              <span class="min-w-0"><span class="block text-base font-bold text-gray-800 dark:text-gray-100">${a}</span><span class="block text-sm text-gray-600 dark:text-gray-400 break-all">${b}</span></span></div>`).join('')}</div>
+          <div>${contactBody()}</div></div></div></section></div>`
+    + siteFooter('Six real URLs. Deep links already work on Pages via public/404.html.');
+}
+
+/* ============================================================
+   HARNESS
+   ============================================================ */
+const OPTIONS = [
+  { n:1, key:'tuned',    name:'Tuned Scroll',   desc:'One page, reordered. Key-skills band under the hero, flagship projects split from a filterable index, skills as one matrix, Experience collapsible, Contact last, footer unpinned.', render:option1 },
+  { n:2, key:'evidence', name:'Evidence First', desc:'Four full-width case studies carry the page — problem, build, measured result. Open-source strip beneath. Everything else moves into a collapsed appendix.', render:option2 },
+  { n:3, key:'console',  name:'Console',        desc:'Tuned Scroll plus a ⌘K command palette over every project, skill, company and action. Projects become a searchable table instead of 17 cards.', render:option3 },
+  { n:4, key:'dossier',  name:'Dossier',        desc:'Nine sections become five hash-routed panes behind a sticky rail. Education, Awards and Interests merge into Background.', render:option4 },
+  { n:5, key:'routed',   name:'Routed',         desc:'Six real URLs instead of one page. Each is short, shareable and separately indexable. Click the URL bar to move between them.', render:option5 }
+];
+let currentOpt = 1, currentPal = 'amber';
+
+document.getElementById('optbtns').innerHTML = OPTIONS.map(o=>
+  `<button data-opt="${o.n}" class="optbtn px-3 py-1.5 rounded font-semibold transition-colors">${o.n}. ${o.name}</button>`).join('');
+document.getElementById('palbtns').innerHTML = Object.entries(PALETTES).map(([k,p])=>
+  `<button data-pal="${k}" class="palbtn flex items-center gap-1.5 px-2 py-1 rounded transition-colors" title="${p.label}">
+     <span class="w-3.5 h-3.5 rounded-full block" style="background:linear-gradient(135deg,${p.b[5]},${p.a[5]})"></span>
+     <span class="hidden lg:inline">${p.label}</span></button>`).join('');
+
+function paintToolbar(){
+  document.querySelectorAll('.optbtn').forEach(b=>{
+    const on = +b.dataset.opt === currentOpt;
+    b.className = 'optbtn px-3 py-1.5 rounded font-semibold transition-colors ' + (on ? 'bg-white text-slate-900' : 'text-slate-400 hover:text-white hover:bg-slate-800');
+  });
+  document.querySelectorAll('.palbtn').forEach(b=>{
+    const on = b.dataset.pal === currentPal;
+    b.className = 'palbtn flex items-center gap-1.5 px-2 py-1 rounded transition-colors ' + (on ? 'bg-slate-700 text-white ring-1 ring-slate-500' : 'text-slate-400 hover:text-white hover:bg-slate-800');
+  });
+  document.querySelectorAll('.themebtn').forEach(b=>{
+    const on = (b.dataset.theme === 'dark') === document.documentElement.classList.contains('dark');
+    b.className = 'themebtn px-2.5 py-1 ' + (on ? 'bg-slate-200 text-slate-900' : 'text-slate-400 hover:text-white');
+  });
+  const o = OPTIONS.find(x=>x.n===currentOpt);
+  document.getElementById('optname').innerHTML = `<b class="text-slate-200">Option ${o.n} — ${o.name}.</b> ${o.desc} <span class="text-slate-600">· Content is the real site content; the palette switcher re-skins it live.</span>`;
+}
+
+function mount(){
+  const o = OPTIONS.find(x=>x.n===currentOpt);
+  const stage = document.getElementById('stage');
+  stage.innerHTML = o.render();
+  window.scrollTo(0,0);
+  wireBehaviours();
+  paintToolbar();
+}
+
+function wireBehaviours(){
+  // accordions (Experience)
+  document.querySelectorAll('.acc-trigger').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const panel = btn.nextElementSibling, chev = btn.querySelector('.acc-chev');
+      const open = !panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', open);
+      chev.classList.toggle('rotate-180', !open);
+      btn.setAttribute('aria-expanded', String(!open));
+    });
+  });
+  // project domain filters
+  document.querySelectorAll('.filter-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const f = btn.dataset.filter;
+      document.querySelectorAll('.filter-btn').forEach(b=>{
+        const on = b === btn;
+        b.className = 'filter-btn px-4 py-1.5 rounded-full text-xs font-semibold transition-colors ' + (on ? 'bg-brand-600 text-white' : 'bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-gray-300 hover:bg-brand-50 dark:hover:bg-brand-950');
+      });
+      let n = 0;
+      document.querySelectorAll('.proj-item').forEach(el=>{
+        const show = f === 'All' || el.dataset.domain === f;
+        el.style.display = show ? '' : 'none';
+        if (show) n++;
+      });
+      const c = document.getElementById('filter-count');
+      if (c) c.textContent = n + (f === 'All' ? ' more' : ' shown');
+    });
+  });
+  // projects table search
+  const ps = document.getElementById('proj-search');
+  if (ps) ps.addEventListener('input', ()=>{
+    const q = ps.value.trim().toLowerCase();
+    let n = 0;
+    document.querySelectorAll('#proj-rows tr').forEach(tr=>{
+      const show = !q || tr.dataset.search.includes(q);
+      tr.style.display = show ? '' : 'none';
+      if (show) n++;
+    });
+    const c = document.getElementById('proj-count');
+    if (c) c.textContent = n + ' of 17 projects shown';
+  });
+  // command palette
+  const cmdk = document.getElementById('cmdk');
+  if (cmdk){
+    const open = ()=>{ cmdk.classList.remove('hidden'); cmdk.classList.add('flex'); const i=document.getElementById('cmdk-input'); if(i){i.value='';i.focus();} filterCmd(''); };
+    const close = ()=>{ cmdk.classList.add('hidden'); cmdk.classList.remove('flex'); };
+    const filterCmd = q => {
+      let n = 0;
+      document.querySelectorAll('.cmd-row').forEach(r=>{
+        const show = !q || r.dataset.cmd.includes(q);
+        r.style.display = show ? '' : 'none';
+        if (show) n++;
+      });
+      const c = document.getElementById('cmdk-count'); if (c) c.textContent = n + ' items';
+    };
+    ['cmdk-open','cmdk-open2'].forEach(id=>{ const el=document.getElementById(id); if(el) el.addEventListener('click',open); });
+    cmdk.addEventListener('click', e=>{ if (e.target === cmdk) close(); });
+    const inp = document.getElementById('cmdk-input');
+    if (inp) inp.addEventListener('input', ()=>filterCmd(inp.value.trim().toLowerCase()));
+    window.__cmdk = { open, close };
+  }
+  // dossier panes
+  document.querySelectorAll('.pane-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const id = btn.dataset.paneBtn;
+      document.querySelectorAll('.pane-btn').forEach(b=>{
+        const on = b === btn;
+        b.className = 'pane-btn text-left px-3.5 py-2.5 rounded-lg transition-colors shrink-0 ' + (on ? 'bg-gradient-to-r from-brand-600 to-accent-600 text-white shadow' : 'text-gray-600 dark:text-gray-300 hover:bg-brand-50 dark:hover:bg-slate-800');
+        b.querySelector('span:last-child').className = 'block text-[11px] whitespace-nowrap ' + (on ? 'text-white/70' : 'text-gray-400');
+      });
+      document.querySelectorAll('[data-pane]').forEach(p=>p.classList.toggle('active', p.dataset.pane === id));
+      wireBehaviours();
+      document.getElementById('workspace').scrollIntoView({behavior:'smooth', block:'start'});
+    });
+  });
+  // routed
+  document.querySelectorAll('.route-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const id = btn.dataset.routeBtn;
+      document.querySelectorAll('[data-route-btn]').forEach(b=>{
+        const on = b.dataset.routeBtn === id;
+        if (b.classList.contains('tbar-mono') && b.closest('.sticky')){
+          b.className = 'route-btn tbar-mono text-xs px-3 py-1.5 rounded whitespace-nowrap transition-colors ' + (on ? 'bg-brand-600 text-white' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800');
+        } else if (b.closest('nav')){
+          b.className = 'route-btn text-sm font-medium transition-colors ' + (on ? 'text-brand-600 dark:text-brand-400' : 'text-gray-600 dark:text-gray-400') + ' hover:text-brand-600';
+        }
+      });
+      document.querySelectorAll('[data-route]').forEach(p=>p.classList.toggle('active', p.dataset.route === id));
+      wireBehaviours();
+      window.scrollTo({top:0, behavior:'smooth'});
+    });
+  });
+  // scroll spy + progress
+  const bar = document.getElementById('progbar');
+  const links = [...document.querySelectorAll('[data-navlink]')];
+  if (bar || links.length){
+    const onScroll = ()=>{
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      if (bar) bar.style.width = Math.min(100, (window.scrollY / Math.max(h,1)) * 100) + '%';
+      if (links.length){
+        let active = null;
+        links.forEach(l=>{
+          const sec = document.getElementById(l.dataset.navlink);
+          if (sec && sec.getBoundingClientRect().top <= 200) active = l.dataset.navlink;
+        });
+        links.forEach(l=>{
+          const on = l.dataset.navlink === active;
+          l.className = 'text-sm font-medium capitalize transition-colors ' + (on ? 'text-brand-600 dark:text-brand-400' : 'text-gray-600 dark:text-gray-400') + ' hover:text-brand-600 dark:hover:text-brand-400';
+        });
+      }
+    };
+    window.removeEventListener('scroll', window.__spy || (()=>{}));
+    window.__spy = onScroll;
+    window.addEventListener('scroll', onScroll, {passive:true});
+    onScroll();
+  }
+}
+
+document.addEventListener('click', e=>{
+  const o = e.target.closest('[data-opt]');
+  if (o){ currentOpt = +o.dataset.opt; mount(); return; }
+  const p = e.target.closest('[data-pal]');
+  if (p){ currentPal = p.dataset.pal; applyPalette(currentPal); paintToolbar(); return; }
+  const t = e.target.closest('[data-theme]');
+  if (t){ document.documentElement.classList.toggle('dark', t.dataset.theme === 'dark'); paintToolbar(); return; }
+});
+document.addEventListener('keydown', e=>{
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k'){ e.preventDefault(); if (window.__cmdk) window.__cmdk.open(); }
+  if (e.key === 'Escape' && window.__cmdk) window.__cmdk.close();
+  if (e.key >= '1' && e.key <= '5' && !/input|textarea/i.test(document.activeElement.tagName)){
+    currentOpt = +e.key; mount();
+  }
+});
+
+applyPalette(currentPal);
+mount();
+</script>
+</body>
+</html>

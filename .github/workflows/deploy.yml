@@ -1,0 +1,66 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [master_revamp]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Install dependencies
+        run: npm install
+
+      # Tests run in the parallel Tests workflow (test.yml) and do NOT gate
+      # the deploy — a starved runner flaking on UI-interaction tests must not
+      # block shipping a static site. Local `npm test` is the real gate.
+
+      - name: Build
+        env:
+          # Contact-form key: the EMAIL_API_KEY repo secret (Settings → Secrets and
+          # variables → Actions) mapped onto the VITE_-prefixed var that Vite exposes
+          # to Contact.tsx. Baked into the client bundle; without it the form can't submit.
+          VITE_WEB3FORMS_ACCESS_KEY: ${{ secrets.EMAIL_API_KEY }}
+        run: |
+          if [ -z "$VITE_WEB3FORMS_ACCESS_KEY" ]; then
+            echo "::error::EMAIL_API_KEY secret is not set (repo Settings → Secrets and variables → Actions) — failing instead of deploying a broken contact form."
+            exit 1
+          fi
+          # GitHub stores secrets verbatim, so a value pasted with a stray newline/CR
+          # (or a trailing "\n" from `echo`) would be baked into the bundle and rejected
+          # by Web3Forms as an invalid UUID. Strip all whitespace before the build.
+          export VITE_WEB3FORMS_ACCESS_KEY="$(printf '%s' "$VITE_WEB3FORMS_ACCESS_KEY" | tr -d '[:space:]')"
+          npm run build
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v6
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
